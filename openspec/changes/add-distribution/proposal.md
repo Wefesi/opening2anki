@@ -10,12 +10,14 @@ opening2anki is meant to be cloned and run by other chess players on their own m
 - Clear message when the dashboard has not been built yet.
 - Installation via `pip install -e backend` plus a frontend build step, documented for Windows (primary), macOS and Linux.
 - README: pitch, features, prerequisites (Python, Stockfish, Anki + AnkiConnect, optional Lichess token), configuration reference, first-sync workflow, troubleshooting.
-- End-to-end smoke test on a clean environment and tag `v0.1.0`.
+- Continuous delivery on GitHub: every merge to `main` updates an automated release pull request (version bump + changelog from conventional commits); merging that pull request tags the version and publishes a GitHub Release with the Python wheel and a prebuilt dashboard zip, but only if all CI checks pass.
+- Versions kept in sync across `pyproject.toml` and `frontend/package.json`.
+- End-to-end smoke test on a clean environment before the first automated release `v0.1.0`.
 
 ## Capabilities
 
 ### New Capabilities
-- `distribution`: Installation, single-command start, supported platforms and release.
+- `distribution`: Installation, single-command start, supported platforms, and automated versioned releases.
 
 ### Modified Capabilities
 - `cli`: `opening2anki serve` also serves the dashboard.
@@ -24,4 +26,5 @@ opening2anki is meant to be cloned and run by other chess players on their own m
 
 - Code: `backend/opening2anki/main.py` (static files), build helper script `scripts/build_frontend.py`, `pyproject.toml` package data.
 - Docs: `README.md`, `docs/`.
-- Release: Git tag `v0.1.0`.
+- CI/CD: new `.github/workflows/release.yml`, `release-please-config.json`, `.release-please-manifest.json`, `CHANGELOG.md` (generated).
+- Release: Git tag `v0.1.0` and later tags created automatically.
