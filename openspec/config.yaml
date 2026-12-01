@@ -1,0 +1,40 @@
+schema: spec-driven
+
+context: |
+  Write all OpenSpec artifacts in English (consistent with the repo docs).
+  Self-hosted, single-user tool: no auth, no separate DB server; SQLite via SQLModel only.
+  Anki owns all scheduling: AnkiConnect calls must never reset or alter review state.
+  At most one card per game: the first bad deviation from opening theory; no middlegame/endgame cards.
+  Opening theory lookups go through the OpeningBookProvider interface (Masters DB default, PGN repertoire optional).
+  Keep docs/db_schema.md and backend/app/db/schema.sql in sync with any model change.
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
