@@ -1,0 +1,48 @@
+# Design
+
+## Context
+
+See proposal.md for motivation. The backend is a FastAPI skeleton with an empty `models.py`; `schema.sql` and `docs/db_schema.md` describe the intended tables but disagree (repertoire tables only in the docs). The user develops on Windows; macOS and Linux must work as well.
+
+## Goals / Non-Goals
+
+**Goals:**
+- One importable Python package `opening2anki` with a stable settings and DB API that later phases build on.
+- A schema that already covers everything later phases need, so later changes do not migrate tables.
+
+**Non-Goals:**
+- Schema migrations tooling (Alembic). v1 creates tables idempotently; a migration tool can be introduced once a released schema has to change.
+- Personal repertoire support.
+
+## Decisions
+
+### Package layout: rename `backend/app` to `backend/opening2anki`
+A generic top-level package named `app` collides easily once installed with pip. The package is renamed and the console entry point `opening2anki` points into it. Alternative (keep `app`, rename only the distribution) rejected: inconsistent with "opening2anki everywhere".
+
+### Two-tier configuration
+- **Bootstrap settings** (`pydantic-settings`, read from environment and `backend/.env`): `DATABASE_URL`, `STOCKFISH_PATH`, `ENGINE_THREADS`, `ENGINE_HASH_MB`, `ANKICONNECT_URL`, `LICHESS_API_TOKEN`. Changing them requires a restart. They are never written by the app.
+- **User settings** (table `settings`, key -> JSON value): `lichess_username`, `chesscom_username`, `deviation_threshold_cp` (80), `engine_depth` (18), `min_master_games` (10), `max_opening_ply` (30), `anki_deck_name` ("opening2anki"), `time_controls` (["rapid","classical"]), `initial_sync_games` (20).
+- On first start, missing user settings are seeded from same-named environment variables if present (e.g. `LICHESS_USERNAME`), otherwise from the defaults. Afterwards the DB is authoritative.
+- Alternative (write back to `.env`) rejected: rewriting a user-edited file is fragile and mixes secrets with UI state.
+
+### Tables
+- `games`: as in `schema.sql` plus `opening_name`, `site_url`, `opponent`, `opening_outcome` (`bad_deviation` | `sound_exit` | `stayed_in_book` | `opponent_left_book` | `no_user_moves`, nullable until processed), `exit_ply` (nullable), `card_mapping_id` (FK -> `card_mapping.id`, `ON DELETE SET NULL`), `last_error` (nullable text). `external_id` becomes NOT NULL.
+- `card_mapping`: as in `schema.sql`; `card_type` only `opening_deviation`; `anki_note_id IS NULL` means "pending upload". `source_game_id` stays the first game that produced the card.
+- `opening_cache`, `sync_state`: unchanged.
+- `settings`: `key TEXT PRIMARY KEY`, `value_json TEXT NOT NULL`, `updated_at TEXT NOT NULL`.
+- `repertoires`, `repertoire_entries`: removed.
+
+### SQLite connection setup
+Engine created from `DATABASE_URL`; a `connect` listener sets `PRAGMA foreign_keys = ON` and `PRAGMA journal_mode = WAL` (dashboard reads while a sync writes). `init_db()` = `SQLModel.metadata.create_all` + settings seeding; idempotent.
+
+### schema.sql remains a reference
+`schema.sql` is maintained by hand and checked by a test that compares table and column names against `SQLModel.metadata`, so drift fails CI.
+
+### CI
+GitHub Actions matrix `windows-latest` + `ubuntu-latest`, Python 3.11 and 3.13: `pip install -e backend[dev]`, `ruff check`, `ruff format --check`, `pytest`. Ubuntu installs Stockfish via apt so engine tests run there; on Windows they are skipped by the Stockfish-missing marker introduced in the engine phase. macOS is left out to keep CI fast; added later if needed.
+
+## Risks / Trade-offs
+
+- [No migrations] -> Any schema change after v0.1.0 needs a manual migration; acceptable before the first release, revisit then.
+- [Settings seeded once from env] -> Users may edit `.env` later and wonder why nothing changes; README and the settings page state that the DB wins after first start.
+- [Package rename touches every path] -> Done first, before real code exists, so the cost is minimal.

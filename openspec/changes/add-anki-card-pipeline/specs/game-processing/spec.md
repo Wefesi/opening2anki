@@ -1,0 +1,49 @@
+# Spec Delta
+
+## Purpose
+
+Runs the opening analysis over all imported but not yet analysed games, turns bad deviations into cards and records each game's outcome.
+
+## ADDED Requirements
+
+### Requirement: Processing run
+A processing run SHALL analyse every unprocessed game, oldest first, using the user settings as they were at the start of the run, and SHALL mark each successfully analysed game as processed with its outcome and exit ply.
+
+#### Scenario: Two new games
+- **WHEN** a run starts with two unprocessed games
+- **THEN** both are processed and each has an outcome
+
+### Requirement: Card creation and repeated mistakes
+For a `bad_deviation` the run SHALL create a new pending card if no card with the same identity exists; otherwise it SHALL link the game to the existing card without changing that card.
+
+#### Scenario: Repeated mistake
+- **WHEN** a game produces a card identity that already exists
+- **THEN** no new card is created, the game is linked to the existing card, and the card's repeat count increases by one
+
+### Requirement: Failure isolation
+An error while analysing one game SHALL NOT stop the run. The failed game SHALL stay unprocessed with its error recorded and SHALL be retried in the next run.
+
+#### Scenario: Opening book outage for one game
+- **WHEN** the opening book fails for one of three games
+- **THEN** two games are processed, one stays unprocessed with an error, and the next run retries it
+
+### Requirement: Fatal preconditions
+When the engine cannot be started the run SHALL abort before analysing any game and report the reason.
+
+#### Scenario: Stockfish missing
+- **WHEN** a run starts and Stockfish cannot be found
+- **THEN** no game is processed and the run reports the missing engine
+
+### Requirement: Single active run
+Only one processing run SHALL be active at a time. A request to start a run while another is active SHALL be rejected with a message.
+
+#### Scenario: Concurrent start
+- **WHEN** a run is active and a second run is requested
+- **THEN** the second request is rejected and the first continues
+
+### Requirement: Run summary
+Every run SHALL report the number of processed games per outcome, new cards, repeated mistakes, failed games, and the result of pushing pending cards (pushed, still pending, Anki reachable or not).
+
+#### Scenario: Summary after run
+- **WHEN** a run processes 5 games with 1 new card and 1 repeated mistake while Anki is closed
+- **THEN** the summary lists the outcomes, 1 new card, 1 repeated mistake, 0 pushed, 1 still pending and that Anki was not reachable

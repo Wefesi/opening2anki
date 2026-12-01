@@ -1,0 +1,33 @@
+# Proposal
+
+## Why
+
+The repository contains only placeholders and a reference SQL schema; every later phase (import, analysis, cards, sync, API, UI) needs a working database layer, a settings model and a CI safety net first. The project also still carries the old "opening-trainer" name and an incomplete license, which should be settled before any real code lands.
+
+## What Changes
+
+- Rename the project consistently to `opening2anki`: Python distribution and import package (`backend/app` -> `backend/opening2anki`), FastAPI title, frontend package name, Anki note type name, default database file name.
+- Complete the MIT `LICENSE` (full text, copyright holder "Simon Felix Wenzel").
+- Introduce a two-tier configuration: bootstrap settings (paths, URLs, secrets) from environment / `.env`, and user-tunable settings persisted in a `settings` table seeded with defaults.
+- Implement the SQLite persistence layer with SQLModel entities for games, opening cache, card mappings, sync cursors and settings.
+- Extend the game record with the analysis outcome (`opening_outcome`, `exit_ply`) and a link to the card it produced or repeated (`card_mapping_id`).
+- Track whether a card is still pending upload to Anki.
+- **BREAKING** (reference schema only): drop the optional `repertoires` / `repertoire_entries` tables and the `repertoire_deviation` card type; personal repertoires are out of scope for v1.
+- Remove repertoire placeholders (`importer/repertoire_loader.py`, `RepertoireBrowser.tsx`, `RepertoireTree.tsx`) and the scheduler mention from the docs.
+- Add a GitHub Actions CI workflow running lint and tests on Windows and Ubuntu.
+
+## Capabilities
+
+### New Capabilities
+- `configuration`: Bootstrap settings from the environment, user-tunable settings with defaults and validation, secret handling.
+- `persistence`: Local SQLite storage of games, analysis outcomes, cards, opening cache, sync cursors and settings, including uniqueness and integrity rules.
+- `ci`: Automated lint and test checks on every push and pull request.
+
+### Modified Capabilities
+<!-- none: no specs exist yet -->
+
+## Impact
+
+- Code: `backend/opening2anki/{config.py,db/models.py,db/session.py,db/schema.sql}`, `backend/pyproject.toml`, `backend/.env.example`, `backend/tests/test_db.py`, `backend/tests/test_config.py`.
+- Repo: `LICENSE`, `README.md`, `docs/db_schema.md`, `docs/project_overview.md`, `frontend/package.json`, `anki/note_type.json`, `.github/workflows/ci.yml`.
+- Dependencies: `sqlmodel`, `pydantic-settings`; dev: `pytest`, `ruff`.

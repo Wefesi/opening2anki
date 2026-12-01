@@ -1,0 +1,15 @@
+# Tasks
+
+## 1. Engine wrapper
+
+- [ ] 1.1 Add a pytest marker/fixture that skips tests when Stockfish is not found; verify engine tests show as skipped on a machine without Stockfish
+- [ ] 1.2 Implement engine discovery (`STOCKFISH_PATH`, PATH lookup) raising `EngineNotFound` with a helpful message; verify unit tests with a temporary fake path and an empty PATH
+- [ ] 1.3 Implement `EngineAnalyzer` context manager with `start()`/`stop()` and Threads/Hash options; verify a test that starts and stops the engine twice without leaking processes
+- [ ] 1.4 Implement `analyse(board, depth) -> PositionEval` with side-to-move perspective; verify start position ~0 cp and a queen-up position positive for both colours to move
+- [ ] 1.5 Implement mate conversion (+-10000, mate flag); verify pure unit tests on `chess.engine.Mate` values and an engine test on a mate-in-one position
+- [ ] 1.6 Implement crash/timeout recovery (restart once, then `EngineFailure`); verify a test that kills the engine process mid-run
+
+## 2. Move comparison
+
+- [ ] 2.1 Implement `rank_moves(board, depth, candidates)` via `root_moves` multipv; verify `e4` ranks above `a3` from the start position
+- [ ] 2.2 Implement `centipawn_loss` and a combined evaluation of reference candidates plus the played move in one search; verify tests: equal move -> 0, better move -> 0, hanging knight -> >= 200, boundary exactly at 80

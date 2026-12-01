@@ -1,0 +1,28 @@
+# Tasks
+
+## 1. App skeleton
+
+- [ ] 1.1 Add `uvicorn`, `python-multipart` and dev `httpx`; implement `create_app()` with lifespan `init_db()`, `/api/health`, CORS for the Vite origins and the error handlers; verify a TestClient test for health, a 404 and a 422 response shape
+- [ ] 1.2 Remove `routes_repertoire.py`, add `api/schemas.py` and empty routers; verify the app imports and the OpenAPI schema lists all routers
+
+## 2. Games
+
+- [ ] 2.1 Implement `GET /api/games` with pagination and filters; verify tests for each filter and the page size cap
+- [ ] 2.2 Implement `GET /api/games/{id}` with deviation and card info incl. repeat count; verify tests for a game with and without card
+- [ ] 2.3 Implement `POST /api/games/import-pgn` (multipart, colour, 409 when a run is active); verify a test uploading `sample_games.pgn` with fake engine/provider/Anki
+
+## 3. Sync and Anki
+
+- [ ] 3.1 Implement `POST /api/sync` (background thread, 202/409) and `GET /api/sync/status`; verify tests with a slow fake sync for the 409 case
+- [ ] 3.2 Implement `GET /api/anki/status` (reachable, version, pending, due) and `POST /api/anki/push-pending` (503 when unreachable); verify mocked tests
+
+## 4. Statistics
+
+- [ ] 4.1 Implement `stats/aggregator.py` (overview, by opening, weekly ISO series, repeated mistakes); verify aggregator unit tests on a seeded DB
+- [ ] 4.2 Expose the four stats endpoints; verify one TestClient test per endpoint
+
+## 5. Settings and serve
+
+- [ ] 5.1 Implement `GET`/`PUT /api/settings` incl. read-only status fields and no secret values; verify tests for 422 field errors and that the token never appears in the response
+- [ ] 5.2 Implement `opening2anki serve [--port]` on 127.0.0.1 with port-in-use handling; verify a CLI test and a manual `curl` against `/api/health`
+- [ ] 5.3 Document the API (link to `/docs` OpenAPI page) in `README.md`; verify the link works with the server running

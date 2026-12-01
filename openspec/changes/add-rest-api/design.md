@@ -1,0 +1,48 @@
+# Design
+
+## Context
+
+See proposal.md. All business logic exists in services from phases 1-6; routers only validate, delegate and serialise.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Stable JSON contracts for the dashboard.
+- Long-running work never blocks a request.
+
+**Non-Goals:**
+- Authentication (localhost-only, single user), WebSockets, persisted run history.
+
+## Decisions
+
+### App structure
+`create_app()` factory; lifespan runs `init_db()`. Routers under `/api`. Pydantic response models in `api/schemas.py`. Dependencies: `get_session`, settings snapshot.
+
+### Error format
+All errors: `{"error": {"code": "<snake_case>", "message": "...", "details": {...}}}` via exception handlers for `HTTPException`, `RequestValidationError` (422, details = field errors) and domain errors (`EngineNotFound` -> 503 `engine_not_found`, `RunInProgress` -> 409 `run_in_progress`, `AnkiUnreachable` -> 503 `anki_unreachable`).
+
+### Endpoints
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/api/health` | `{status:"ok"}` |
+| GET | `/api/games` | `page`, `page_size` (<=100), `color`, `time_control`, `outcome`, `has_card`; newest first |
+| GET | `/api/games/{id}` | metadata, SAN move list, outcome, exit ply, deviation, card (state, repeat count) |
+| POST | `/api/games/import-pgn` | multipart `file`, optional `color`; runs import + processing synchronously in a worker thread (files are small) and returns both summaries; 409 if a run is active |
+| POST | `/api/sync` | starts `sync_all()` in a background thread, 202; 409 if running |
+| GET | `/api/sync/status` | `running`, `started_at`, `last_summary` (in memory) |
+| GET | `/api/anki/status` | `reachable`, `version`, `pending_cards`, `due_cards` (findCards `deck:"<deck>" is:due`) |
+| POST | `/api/anki/push-pending` | push summary; 503 if unreachable |
+| GET | `/api/stats/overview` | games by outcome, total cards, pending, repeated mistakes, games with error |
+| GET | `/api/stats/by-opening` | per opening: games, bad deviations, sound exits |
+| GET | `/api/stats/weekly` | per ISO week: games analysed, bad deviations, rate |
+| GET | `/api/stats/repeated` | cards ordered by number of linked games (> 1), top 20 |
+| GET | `/api/settings` | user settings + read-only `lichess_token_configured`, `stockfish_found`, `ankiconnect_url` |
+| PUT | `/api/settings` | partial update, validation per configuration spec, 422 with field errors |
+
+### Network exposure
+`opening2anki serve` runs uvicorn on `127.0.0.1:8000` (`--port` option). CORS allows only `http://localhost:5173` and `http://127.0.0.1:5173`.
+
+## Risks / Trade-offs
+
+- [In-memory sync status lost on restart] -> Acceptable; outcomes are persisted in `games`.
+- [Synchronous PGN upload processing] -> Large uploads take longer; acceptable for single-user use, revisit if needed.

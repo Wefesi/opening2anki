@@ -1,0 +1,53 @@
+# Spec Delta
+
+## Purpose
+
+Turns a detected bad opening deviation into a type-in flashcard that shows the position before the mistake and teaches the correct theory move.
+
+## ADDED Requirements
+
+### Requirement: Card identity
+Each card SHALL have an identity derived from the position (ignoring move counters), the correct move and the card type. The same mistake in the same position MUST always yield the same identity.
+
+#### Scenario: Same mistake in two games
+- **WHEN** two games reach the same position at different move numbers and the user deviates in both with the same correct move
+- **THEN** both deviations yield the same card identity
+
+### Requirement: Front side
+The front side SHALL show the board before the user's move from the user's perspective, highlight the opponent's last move when there is one, state the side to move, show an input hint for standard algebraic notation and provide a type-in answer field. The front side MUST NOT show the opening name or any evaluation.
+
+#### Scenario: User plays Black
+- **WHEN** a card is generated for a game where the user plays Black
+- **THEN** the front board is shown with Black at the bottom, the opponent's last move is highlighted, and the text states that Black is to move
+
+### Requirement: Expected answer format
+The expected answer SHALL be the correct move in standard algebraic notation with English piece letters and without check or mate signs. Capture signs, disambiguation, castling notation and promotion notation SHALL be kept.
+
+#### Scenario: Checking knight move
+- **WHEN** the correct move is a knight move to f7 giving check
+- **THEN** the expected answer is `Nf7`
+
+#### Scenario: Ambiguous knight move
+- **WHEN** the correct move is the knight from b1 to d2 and the other knight could also reach d2
+- **THEN** the expected answer is `Nbd2`
+
+### Requirement: Back side
+The back side SHALL show a board with an arrow for the correct move and a differently coloured arrow for the played move, the correct and the played move, the centipawn loss (or "mate" for mate scores), the evaluations before and after, the opening name, the most played master moves with game counts and score percentages, the date and opponent of the source game and a link to the game when available.
+
+#### Scenario: Back side content
+- **WHEN** the back side of a card from a Lichess game is shown
+- **THEN** it contains both arrows, both moves, the loss, both evaluations, the opening name, the master move statistics and a link to the Lichess game
+
+### Requirement: Cross-client images
+Board images SHALL be stored as separate image files in Anki's media collection with names derived from the card identity, so that they display on Anki Desktop, AnkiDroid and AnkiMobile.
+
+#### Scenario: Image file names
+- **WHEN** a card is added to Anki
+- **THEN** two image files whose names contain part of the card identity exist in the media collection
+
+### Requirement: Tags
+Each card SHALL carry the tags `opening2anki`, the user's colour, the opening name and the time-control category of the game that produced it.
+
+#### Scenario: Rapid game as White
+- **WHEN** a card is created from a rapid game in the Italian Game where the user played White
+- **THEN** the note has the tags `opening2anki`, `o2a::color::white`, `o2a::opening::Italian_Game` and `o2a::tc::rapid`

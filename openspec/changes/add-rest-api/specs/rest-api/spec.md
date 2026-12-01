@@ -1,0 +1,70 @@
+# Spec Delta
+
+## Purpose
+
+Exposes opening2anki's data and actions over a local HTTP JSON API that the dashboard (and scripts) can use.
+
+## ADDED Requirements
+
+### Requirement: Local-only access
+The API SHALL listen on the loopback interface only and SHALL allow cross-origin browser requests only from the local frontend development server.
+
+#### Scenario: Default start
+- **WHEN** the API is started with default options
+- **THEN** it is reachable at `http://127.0.0.1:8000` and not on other network interfaces
+
+### Requirement: Consistent error format
+Every error response SHALL be JSON containing an error code, a human-readable message and optional details. Validation errors SHALL use status 422 and list the invalid fields.
+
+#### Scenario: Unknown game
+- **WHEN** `GET /api/games/999999` is requested for a non-existing game
+- **THEN** the response has status 404 and error code `not_found`
+
+### Requirement: Game list
+`GET /api/games` SHALL return games newest first with pagination (page size at most 100) and SHALL support filtering by colour, time-control category, outcome and whether a card is linked.
+
+#### Scenario: Filter by outcome
+- **WHEN** `GET /api/games?outcome=bad_deviation&page_size=10` is requested
+- **THEN** at most 10 games are returned, all with outcome `bad_deviation`, together with the total count
+
+### Requirement: Game detail
+`GET /api/games/{id}` SHALL return the game metadata, the move list, the outcome, the exit ply, the deviation details when present, and the linked card with its state (pending or in Anki) and the number of games sharing it.
+
+#### Scenario: Repeated mistake detail
+- **WHEN** the detail of a game linked to a card shared by 3 games is requested
+- **THEN** the response contains the deviation and a repeat count of 3
+
+### Requirement: PGN upload
+`POST /api/games/import-pgn` SHALL accept a PGN file and an optional colour, import and analyse the games, and return the import and processing summaries.
+
+#### Scenario: Upload with colour
+- **WHEN** a PGN file with 2 eligible games is uploaded with colour white
+- **THEN** the response contains an import summary with 2 stored games and a processing summary
+
+### Requirement: Sync trigger and status
+`POST /api/sync` SHALL start a sync in the background and respond immediately with status 202. While a sync or processing run is active, further start requests SHALL be rejected with status 409. `GET /api/sync/status` SHALL report whether a sync is running and the summary of the last sync since the server started.
+
+#### Scenario: Double click
+- **WHEN** `POST /api/sync` is sent twice in quick succession
+- **THEN** the first returns 202 and the second returns 409 with error code `run_in_progress`
+
+### Requirement: Anki status and push
+`GET /api/anki/status` SHALL report whether Anki is reachable, the number of pending cards and, when reachable, the number of due cards in the configured deck. `POST /api/anki/push-pending` SHALL push pending cards and return the push summary, or status 503 when Anki is not reachable.
+
+#### Scenario: Anki closed
+- **WHEN** `GET /api/anki/status` is requested while Anki is closed and 2 cards are pending
+- **THEN** the response reports not reachable and 2 pending cards
+
+### Requirement: Statistics
+The API SHALL provide an overview (games per outcome, cards, pending cards, repeated mistakes, games with errors), statistics per opening (games, bad deviations, sound exits), a weekly series (games analysed, bad deviations, deviation rate per ISO week) and the most repeated mistakes.
+
+#### Scenario: Weekly series
+- **WHEN** 4 games were analysed in one week, 1 of them a bad deviation
+- **THEN** the weekly statistics for that week show 4 games, 1 bad deviation and a rate of 0.25
+
+### Requirement: Settings endpoints
+`GET /api/settings` SHALL return all user settings and read-only status information (whether a Lichess token is configured, whether Stockfish was found). `PUT /api/settings` SHALL update user settings following the configuration validation rules and return the stored settings.
+
+#### Scenario: Invalid update
+- **WHEN** `PUT /api/settings` sets the engine depth to 99
+- **THEN** the response has status 422, names the engine depth field, and no setting changes

@@ -1,0 +1,28 @@
+# Proposal
+
+## Why
+
+The command line works, but checking progress, browsing mistakes and tuning settings is much easier in a graphical interface. The dashboard makes opening2anki usable for people who do not want a terminal and shows the statistics that motivate continued training.
+
+## What Changes
+
+- React + Vite + TypeScript + Tailwind single-page app with four pages: Overview, Games, Statistics, Settings; English UI.
+- Overview: sync button, Anki status, pending cards with push button, last sync summary, key figures.
+- Games: filterable paginated list, PGN upload with colour selection, game detail with board at the deviation, move list, correct vs played move, master statistics, repeat count.
+- Statistics: deviations by opening, weekly deviation rate, most repeated mistakes (Recharts).
+- Settings: form for user settings with validation feedback and read-only environment status.
+- CI builds and type-checks the frontend.
+
+## Capabilities
+
+### New Capabilities
+- `dashboard`: Pages, interactions and states of the web user interface.
+
+### Modified Capabilities
+- `ci`: adds frontend build and type checks.
+
+## Impact
+
+- Code: `frontend/` (`index.html`, `src/main.tsx`, router, layout, pages, components, typed API client), removal of repertoire UI already done in phase 1.
+- Dependencies: `react-router-dom`, `tailwindcss`, `recharts`, a static chessboard component (`react-chessboard`); dev: `eslint`, `@types/*`.
+- CI: Node job in `.github/workflows/ci.yml`.
