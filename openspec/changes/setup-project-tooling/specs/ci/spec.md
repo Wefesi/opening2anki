@@ -30,3 +30,17 @@ Tests that need a Stockfish binary SHALL run on at least one CI platform where S
 #### Scenario: Stockfish missing on a runner
 - **WHEN** the tests run on a platform without Stockfish
 - **THEN** engine-dependent tests are reported as skipped and the run can still pass
+
+### Requirement: Backend coverage threshold
+The backend checks SHALL measure branch coverage and SHALL fail when the total coverage is below 85 %. The coverage summary SHALL be visible in the CI run and the full report SHALL be downloadable from it.
+
+#### Scenario: Coverage drops below threshold
+- **WHEN** a change removes tests so that total backend coverage falls to 84 %
+- **THEN** the CI run is reported as failed and shows the coverage summary
+
+### Requirement: Coverage of changed code
+On pull requests the CI SHALL fail when less than 90 % of the changed backend lines are covered by tests.
+
+#### Scenario: Untested new module
+- **WHEN** a pull request adds a backend module with 40 % of its lines covered
+- **THEN** the CI run for that pull request is reported as failed

@@ -18,6 +18,7 @@
 
 ## 4. Documentation and review
 
-- [ ] 4.1 Add dashboard screenshots and a short usage section to `README.md`; verify images render on GitHub
+- [ ] 4.1 Add dashboard screenshots (taken from the E2E visual baselines) and a short usage section to `README.md`; verify images render on GitHub
 
-- [ ] 4.2 Check all user-facing texts against the writing rules and every view against `docs/design.md` in light and dark mode; verify with screenshots of each view in both modes attached to the PR
+- [ ] 4.2 Check all user-facing texts against the writing rules and every view against `docs/design.md` in light and dark mode; verify via the visual baselines of task 4.3 reviewed in the PR
+- [ ] 4.3 E2E journeys for this change: filter games, upload a PGN, open a game detail (board, markers, mistake panel, stepping), dismiss and restore a mistake (statistics update), statistics page incl. "Learned from cards"; extend the seed data as needed; visual baselines and axe checks for Games, Game detail and Statistics in light and dark mode; verify green in Chromium and Firefox in CI

@@ -15,6 +15,9 @@ See proposal.md. Reuses the importer (eligibility, dedup, platform time-control 
 
 ## Decisions
 
+### Base URLs
+Bootstrap settings `LICHESS_BASE_URL` (default `https://lichess.org`) and `CHESSCOM_BASE_URL` (default `https://api.chess.com`) so tests and the end-to-end suite can point the clients to local mocks.
+
 ### Lichess
 `GET /api/games/user/{user}?rated=true&perfType=rapid,classical&pgnInJson=false&clocks=false&evals=false&opening=true&sort=dateDesc` with `Accept: application/x-chess-pgn` (NDJSON alternative rejected: PGN is what the importer takes). `perfType` is built from the configured time controls. First sync: `max = initial_sync_games * 2` (headroom for games removed by the < 5 own moves rule), then the importer keeps the newest `initial_sync_games` eligible ones. Incremental: `since = cursor.last_synced_at (ms) + 1`. Category from the `Event` header ("Rated Rapid game") / perf type. Stream split on blank line before `[Event`.
 

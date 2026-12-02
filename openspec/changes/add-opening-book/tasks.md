@@ -13,5 +13,5 @@
 ## 3. Masters provider
 
 - [ ] 3.1 Add the `OpeningCache` model with migration `0002_opening_cache` and document it in `docs/db_schema.md`; verify the migration guard tests pass and a duplicate normalised FEN is rejected
-- [ ] 3.2 Implement the Masters HTTP client with bearer token, rate limiter, 429 (60 s) and transient retry handling raising `OpeningBookUnavailable`; verify `responses`-mocked tests with an injectable clock/sleep
+- [ ] 3.2 Implement the Masters HTTP client (base URL from bootstrap setting `MASTERS_EXPLORER_URL`) with bearer token, rate limiter, 429 (60 s) and transient retry handling raising `OpeningBookUnavailable`; verify `responses`-mocked tests with an injectable clock/sleep
 - [ ] 3.3 Implement `MastersExplorerProvider` with persistent cache read/write (raw JSON, filter on read); verify tests: cache miss -> 1 request, cache hit -> 0 requests (also with a new provider instance), changed minimum -> 0 requests, failed lookup -> nothing cached

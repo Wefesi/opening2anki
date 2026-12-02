@@ -63,11 +63,15 @@ Never work on two changes in one branch. Do not push directly to `main` except f
 cd backend
 uv sync                       # installs Python if needed, project + dev group, from uv.lock
 uv run ruff check . && uv run ruff format --check .
-uv run pytest
+uv run pytest --cov            # branch coverage, fails below 85 %
 uv add <pkg> / uv add --dev <pkg>   # add dependencies; commit pyproject.toml + uv.lock
 
 # Frontend (from phase 8 on)
-cd frontend && npm ci && npm run lint && npm run typecheck && npm run build
+cd frontend && npm ci && npm run lint && npm run lint:style && npm run typecheck && npm run test -- --coverage && npm run build
+
+# End-to-end (from add-dashboard-core on; needs Stockfish)
+cd e2e && npm ci && npx playwright install chromium firefox && npm run e2e
+npm run e2e:update            # only for intentional visual changes; review the image diffs
 
 # OpenSpec
 npm install -g @fission-ai/openspec
@@ -75,7 +79,7 @@ openspec list
 openspec validate --all --strict
 ```
 
-Before every commit: `uv run ruff check`, `uv run ruff format --check` and `uv run pytest` must pass; `openspec validate --all --strict` must pass when OpenSpec files changed.
+Before every commit: `uv run ruff check`, `uv run ruff format --check` and `uv run pytest --cov` must pass (frontend changes: the frontend checks and `npm run e2e` too); `openspec validate --all --strict` must pass when OpenSpec files changed.
 
 ## Conventions
 
@@ -83,7 +87,7 @@ Before every commit: `uv run ruff check`, `uv run ruff format --check` and `uv r
 - **Language**: code, comments, docs, OpenSpec artifacts and UI texts in English.
 - **Commits**: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`); `feat!:` or `BREAKING CHANGE:` for breaking changes.
 - **Windows first**: the main user develops on Windows. Use `pathlib`, no shell-specific scripts in the app, read files as UTF-8 (PGN: cp1252 fallback), find `stockfish.exe` via PATH. CI runs on Windows and Ubuntu.
-- **Tests with every task**: each task lands its own tests; network (Lichess, Chess.com, AnkiConnect) is mocked; Stockfish-dependent tests use the skip marker.
+- **Tests with every task**: each task lands its own tests; CI enforces coverage (backend 85 % total / 90 % of changed lines, frontend 70 % / 80 %) and runs Playwright E2E tests (Chromium + Firefox, visual baselines and axe checks in light and dark mode); network (Lichess, Chess.com, AnkiConnect) is mocked; Stockfish-dependent tests use the skip marker.
 - **Visual design**: all UI and card styling follows `docs/design.md` (printed chess opening book look, light and dark mode, no generic "AI look": no gradients, glassmorphism, emoji decoration, soft-shadow card grids or unmodified component-library defaults). Only the colour tokens and fonts defined there are used; the frontend CI style check enforces the mechanical rules.
 - **User-facing text** (UI, card texts, README, docs): follows the writing rules in `docs/design.md` (short, factual, no marketing language or typical AI phrasing).
 - **Database access only through SQLModel** classes in `backend/opening2anki/db/models.py`; they are the single schema definition. No raw SQL in application code, no hand-written schema file.

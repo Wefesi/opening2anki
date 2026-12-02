@@ -12,7 +12,14 @@
 - [ ] 1.3 Add router, layout with sidebar and the four pages (Games and Statistics as stubs); verify navigation between all pages in the browser
 - [ ] 1.4 Implement the typed API client (`types.ts`, error parsing into the backend error format) and react-query setup; verify a vitest unit test for error parsing
 - [ ] 1.5 Add a style check script (`npm run lint:style`) that fails on raw colour values or default Tailwind colour classes outside the token file, `bg-gradient-*`/`gradient` utilities, `transition: all` and emoji in `src/`; verify it passes on the code base and fails on a sample violation of each rule
-- [ ] 1.6 Extend `.github/workflows/ci.yml` with the frontend job (lint, style check, typecheck, test, build on Windows and Ubuntu); verify a green run
+- [ ] 1.6 Configure Vitest coverage (v8, lcov, thresholds 70 %) and `diff-cover` at 80 % for pull requests; verify `npm run test -- --coverage` reports and enforces the threshold
+- [ ] 1.7 Extend `.github/workflows/ci.yml` with the frontend job (lint, style check, typecheck, test with coverage, build on Windows and Ubuntu; threshold and diff check on Ubuntu, summary and HTML report); verify a green run and a failing run for a deliberately untested function
+
+## 1b. End-to-end test infrastructure
+
+- [ ] 1b.1 Add `backend/tests/e2e_support/` (seed script through the real models, fake AnkiConnect with request log and unreachable switch, Lichess / Chess.com / Masters mocks with fixture data); verify with unit tests of the mocks and a seeded DB that opens in the backend
+- [ ] 1b.2 Add `e2e/` with Playwright config (`webServer` for mocks, backend and Vite; projects `chromium`, `firefox`, visual + axe in `chromium` only), helpers for light/dark mode and axe; verify `npm run e2e` runs an empty journey green in both browsers locally and in this cloud environment
+- [ ] 1b.3 Add the CI job `e2e` (ubuntu, Stockfish, uv, npm, Playwright browsers, report artifact, traces on failure); verify a green run and a red run for a deliberately broken selector
 
 ## 2. Shared components
 
@@ -30,4 +37,5 @@
 ## 4. Settings
 
 - [ ] 4.1 Settings form with field-level validation errors, success message, "future analyses only" note and read-only status (token, Stockfish, database location); verify an invalid and a valid save
-- [ ] 4.2 Check all user-facing texts against the writing rules and every page against `docs/design.md` in both modes; verify with a screenshot of each page in light and dark mode attached to the PR
+- [ ] 4.2 Check all user-facing texts against the writing rules and every page against `docs/design.md` in both modes; verify via the visual baselines of task 4.3 reviewed in the PR
+- [ ] 4.3 E2E journeys for this change: first start (0 and 20 games, progress counts up), light/dark switch persists after reload and follows the OS preference on first visit, settings validation error and successful save, Anki unreachable -> pending cards and push message; visual baselines and axe checks for Overview, first start and Settings in light and dark mode; verify green in Chromium and Firefox in CI

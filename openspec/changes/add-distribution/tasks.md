@@ -19,4 +19,5 @@
 
 ## 3. Verification
 
-- [ ] 3.1 End-to-end smoke test on a clean Windows environment (install, serve, sync, cards in Anki Desktop and AnkiDroid) and on Linux; verify and record the results
+- [ ] 3.1 Add a Playwright project that runs all E2E journeys against the built dashboard served by `opening2anki serve` (no Vite) and include it in the CI `e2e` job; verify green in Chromium and Firefox
+- [ ] 3.2 End-to-end smoke test on a clean Windows environment (install, serve, sync, cards in Anki Desktop and AnkiDroid) and on Linux; verify and record the results

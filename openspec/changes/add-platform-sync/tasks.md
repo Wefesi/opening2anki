@@ -2,7 +2,7 @@
 
 ## 1. Lichess client
 
-- [ ] 1.1 Implement the export request (rated, perfType from settings, opening, sort, `since`/`max`, bearer token) and PGN stream splitting; verify `responses`-mocked tests for request parameters and splitting of a 3-game stream
+- [ ] 1.1 Add bootstrap settings `LICHESS_BASE_URL` / `CHESSCOM_BASE_URL` (documented in `.env.example`); implement the export request (rated, perfType from settings, opening, sort, `since`/`max`, bearer token) and PGN stream splitting; verify `responses`-mocked tests for request parameters and splitting of a 3-game stream
 - [ ] 1.2 Map Lichess perf type to the time-control category and game id to the external id; verify unit tests
 - [ ] 1.3 Handle 429 (wait >= 60 s, bounded retries) with an injectable sleep; verify a mocked 429-then-200 test
 

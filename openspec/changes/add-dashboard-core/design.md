@@ -38,9 +38,18 @@ Sidebar navigation + header with Anki status dot (green reachable / red not, pen
 Response types hand-written in `src/api/types.ts` mirroring `api/schemas.py`; generating from OpenAPI is a later improvement.
 
 ### CI
-Node 20 job: `npm ci`, `npm run lint`, `npm run typecheck` (`tsc --noEmit`), `npm run build` on ubuntu-latest and windows-latest.
+Node 20 job on ubuntu-latest and windows-latest: `npm ci`, `npm run lint`, `npm run lint:style`, `npm run typecheck` (`tsc --noEmit`), `npm run test -- --coverage`, `npm run build`. Coverage (Vitest, v8 provider, lcov + summary): `thresholds` total 70 % lines/branches/functions; on pull requests `diff-cover` on the lcov report with `--fail-under=80`; summary to the job summary, HTML report as artifact. Enforced on Ubuntu only.
+
+### End-to-end tests (Playwright, decided with the user)
+- Location `e2e/` at the repo root with its own `package.json`; `playwright.config.ts` starts via `webServer`: (1) `backend/tests/e2e_support/mock_servers.py` (fake AnkiConnect that records requests and can be switched to "unreachable"; Lichess, Chess.com and Masters mocks serving fixture data), (2) the backend (`uv run opening2anki serve --port 18000` (a test port, so a running instance or Anki is never touched)) with env vars pointing `DATABASE_URL` to a fresh copy of a seeded test DB, `ANKICONNECT_URL`, `LICHESS_BASE_URL`, `CHESSCOM_BASE_URL`, `MASTERS_EXPLORER_URL` to the mocks, (3) the Vite dev server. From `add-distribution` on, a second project runs against the built dashboard served by the backend.
+- Seed: `backend/tests/e2e_support/seed.py` builds the test DB through the real models (games in every outcome, cards active/learned/dismissed, inaccuracies, low engine depths 8/10/12 for speed); real Stockfish (installed on the runner).
+- Projects: `chromium` and `firefox` run all functional journeys; visual comparison (`toHaveScreenshot`, light and dark, fixed viewport 1280x800, animations off, self-hosted fonts) and axe checks (`@axe-core/playwright`, rules for WCAG 2.1 AA, no serious/critical violations) run in `chromium` only, because baselines are browser- and OS-specific. Baselines are committed under `e2e/__screenshots__/`; intentional design changes update them with `npm run e2e:update` and the diff is reviewed in the PR.
+- CI: separate `e2e` job on ubuntu-latest (Stockfish via apt, `uv sync`, `npm ci`, `npx playwright install --with-deps chromium firefox`), traces/videos only on failure, HTML report as artifact. E2E tests do not count towards coverage thresholds; they must pass on their own.
+- Locally on Windows: `npm run e2e` works with an installed Stockfish; visual tests can be skipped there (`--project=chromium-functional`) because baselines are Linux-rendered.
 
 ## Risks / Trade-offs
 
 - [Hand-written types drift from the API] -> Typecheck plus an API contract smoke test in the distribution change.
 - [Polling while sync runs] -> Light load (one request every 2 s), only while running.
+- [Visual baselines need maintenance] -> Few pages, deterministic data and fonts; one command to update; diffs are reviewed in the PR.
+- [Flaky E2E tests] -> Seeded data, mocks instead of real services, no fixed sleeps (web-first assertions), retries only in CI (max 1).

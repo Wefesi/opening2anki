@@ -41,6 +41,8 @@ merge to main
 - Permissions: `contents: write`, `pull-requests: write` with the default `GITHUB_TOKEN`; no extra secrets.
 - Alternative semantic-release (release on every merge) rejected: no human gate, releases for every `fix:`. Alternative manual tagging rejected: error-prone version sync and changelog.
 
+The CI jobs reused before tagging include the coverage thresholds and the end-to-end job (functional, visual and accessibility checks), so a release is never built from a commit that fails any of them.
+
 ## Risks / Trade-offs
 
 - [Pull requests opened with `GITHUB_TOKEN` do not trigger other workflows, so the release PR shows no CI checks] -> The release workflow re-runs all CI jobs itself before tagging; the release PR only touches version files and the changelog.

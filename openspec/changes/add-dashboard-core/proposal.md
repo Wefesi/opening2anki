@@ -15,7 +15,8 @@ Order: change 13 of 16. Depends on `add-rest-api`.
 - Overview: sync button with live progress ("Analysing 12/20"), Anki status, pending cards with push button, last sync summary, key figures.
 - Settings page: form for user settings with validation feedback and read-only environment status.
 - Consistent error display when the backend is unreachable.
-- CI lints, type-checks and builds the frontend.
+- CI lints, style-checks, type-checks, unit-tests (Vitest, coverage at least 70 % total and 80 % of changed lines) and builds the frontend.
+- End-to-end tests with Playwright against the real backend and dashboard, with a seeded test database, a fake AnkiConnect server, mocked Lichess / Chess.com / Masters endpoints and real Stockfish at low depth: functional journeys in Chromium and Firefox, visual comparison of the main pages in light and dark mode, and automated accessibility checks (axe) in both modes.
 
 ## Capabilities
 
@@ -29,5 +30,6 @@ Order: change 13 of 16. Depends on `add-rest-api`.
 
 - Docs: `docs/design.md` (dashboard section).
 - Code: `frontend/` (incl. Tailwind theme tokens and self-hosted fonts), (`index.html`, `src/main.tsx`, router, layout, Overview and Settings pages, shared components, typed API client).
-- Dependencies: `react-router-dom`, `@tanstack/react-query`, `tailwindcss`; dev: `eslint`, `vitest`, `@types/*`.
-- CI: Node job in `.github/workflows/ci.yml`.
+- Dependencies: `react-router-dom`, `@tanstack/react-query`, `tailwindcss`; dev: `eslint`, `vitest`, `@vitest/coverage-v8`, `@playwright/test`, `@axe-core/playwright`, `@types/*`.
+- Tests: new `e2e/` (Playwright config, journeys, visual baselines), `backend/tests/e2e_support/` (seed script, fake AnkiConnect and platform mock servers).
+- CI: Node job and E2E job in `.github/workflows/ci.yml`.

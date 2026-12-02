@@ -36,7 +36,15 @@ ruff for both (`ruff check`, `ruff format`), line length 100, import sorting ena
 ### CI
 GitHub Actions on push and pull_request to `main`; matrix `windows-latest` + `ubuntu-latest`, Python 3.11 and 3.13: `astral-sh/setup-uv` (with cache), `uv sync --locked --python <matrix version>`, `uv run ruff check`, `uv run ruff format --check`, `uv run pytest`. Ubuntu installs Stockfish via apt so engine tests (added later) run there; elsewhere they are skipped by a marker. macOS is left out to keep CI fast.
 
+### Coverage (decided with the user)
+- `pytest-cov` with branch coverage; configuration in `pyproject.toml` (`[tool.coverage]`): source `opening2anki`, `fail_under = 85`, omit `db/migrations/*`, exclude lines `if __name__ == "__main__":`, `if TYPE_CHECKING:`, `raise NotImplementedError`, `@overload`; any other `# pragma: no cover` needs a comment explaining why.
+- Enforced in the Ubuntu / Python 3.13 job only (Stockfish installed there; on Windows engine tests are skipped, which would lower the number artificially). All other matrix jobs run tests without the threshold.
+- Pull requests additionally run `diff-cover coverage.xml --compare-branch=origin/main --fail-under=90`, so every change tests its own code without old gaps blocking it.
+- Reporting: coverage table and diff-cover result written to the GitHub Actions job summary; `htmlcov/` uploaded as artifact. No external coverage service (no account, token or data leaving the repo).
+
 ## Risks / Trade-offs
+
+- [Coverage chasing produces shallow tests] -> The diff threshold targets new code; reviews check that tests assert behaviour from the specs.
 
 - [Package rename touches every path] -> Done first, before real code exists, so the cost is minimal.
 - [Matrix doubles CI time] -> Four short jobs; acceptable, and Windows coverage is essential for the main user.
