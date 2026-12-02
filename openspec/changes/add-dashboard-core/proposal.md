@@ -30,6 +30,6 @@ Order: change 13 of 16. Depends on `add-rest-api`.
 
 - Docs: `docs/design.md` (dashboard section).
 - Code: `frontend/` (incl. Tailwind theme tokens and self-hosted fonts), (`index.html`, `src/main.tsx`, router, layout, Overview and Settings pages, shared components, typed API client).
-- Dependencies: `react-router-dom`, `@tanstack/react-query`, `tailwindcss`; dev: `eslint`, `vitest`, `@vitest/coverage-v8`, `@playwright/test`, `@axe-core/playwright`, `@types/*`.
-- Tests: new `e2e/` (Playwright config, journeys, visual baselines), `backend/tests/e2e_support/` (seed script, fake AnkiConnect and platform mock servers).
+- Dependencies: `react-router-dom`, `@tanstack/react-query`, `tailwindcss`; dev: `vitest`, `@vitest/coverage-v8`, `@playwright/test`, `@axe-core/playwright`, `@types/*`.
+- Tests: new `e2e/` (Playwright config, journeys, visual baselines), `e2e/support/` (seed script, fake AnkiConnect and platform mock servers).
 - CI: Node job and E2E job in `.github/workflows/ci.yml`.

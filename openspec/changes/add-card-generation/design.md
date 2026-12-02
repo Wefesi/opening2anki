@@ -23,17 +23,17 @@ Fields: `CardId` (hash, first field so Anki's own duplicate check works per card
 - **Feedback:** after one move the board is locked. Played UCI equals the first accepted move -> "Correct", green arrow. Played UCI in the rest of `AcceptedMoves` -> "Also fine - the card move is Bd5", both arrows. Otherwise -> "Not this one - the move is Bd5", red arrow for the played move, green for the card move. A "Reset" link allows another try. The script never answers or grades the card: the user flips and grades with Anki's buttons as usual. Moves outside the accepted list are not engine-checked on the card (no engine in Anki); the back side explains alternatives.
 - **Distribution:** esbuild bundles module + `chess.js` into `anki/media/_o2a_board.js` (+ `_o2a_board.css`) with license comments preserved; the leading underscore keeps the files when Anki's "Check Media" cleans unused media. The built files are committed so that users never need Node; CI rebuilds and fails if the committed bundle differs. The Anki integration uploads them with the note type.
 - **Fallback:** when scripts do not run, the static SVG and the line "Find the move, then show the answer" remain; the back side works unchanged.
-- **API and reuse (shared with the dashboard and a future own trainer):** `createBoard(element, {fen, orientation, lastMove, arrows, interactive, onMove})` returning `{setPosition, setArrows, reset, destroy}`; read-only mode for display, interactive mode for answering. The module lives at the repository root (`board/`), the Anki bundle is one build target of it, and the dashboard imports it as a local package.
+- **API and reuse (shared with the dashboard and a future own trainer):** `createBoard(element, {fen, orientation, lastMove, arrows, interactive, onMove})` returning `{setPosition, setArrows, reset, destroy}` for the browser, and `renderBoardSvg({fen, orientation, lastMove, arrows, theme})` returning an SVG string for the backend (card images); read-only mode for display, interactive mode for answering. The module lives at the repository root (`board/`), the Anki bundle is one build target of it, and the dashboard imports it as a local package.
 - Alternatives rejected: type-in SAN (works without scripts, but no board interaction and only one accepted spelling); `chessground` (GPL-3.0, not suitable for bundling into an MIT project's card media); React-based boards (too heavy for card templates).
 
 ### Expected answer format
-Used for display (feedback, back side): SAN from python-chess with `+` and `#` stripped; captures (`x`), disambiguation (`Nbd2`), castling (`O-O`) and promotion (`e8=Q`) kept. English piece letters.
+Used for display (feedback, back side): SAN from chess.js with `+` and `#` stripped; captures (`x`), disambiguation (`Nbd2`), castling (`O-O`) and promotion (`e8=Q`) kept. English piece letters.
 
 ### Images
-`chess.svg.board` -> SVG files `o2a-<hash12>-front.svg` (orientation = user colour, `lastmove` = opponent's previous move) and `o2a-<hash12>-back.svg` (green arrow correct, red arrow played). Referenced with `<img src="...">`; uploaded by the Anki integration. Inline SVG in fields rejected: inconsistent rendering on mobile clients and bloated fields.
+`renderBoardSvg()` from the shared `board/` module (pure function returning an SVG string, used by the backend in Node) -> SVG files `o2a-<hash12>-front.svg` (orientation = user colour, `lastmove` = opponent's previous move) and `o2a-<hash12>-back.svg` (green arrow correct, red arrow played). Referenced with `<img src="...">`; uploaded by the Anki integration. Inline SVG in fields rejected: inconsistent rendering on mobile clients and bloated fields.
 
 ### Card identity
-`sha256(normalised_fen + correct_uci + "opening_deviation")`, normalised FEN from `positions.normalise`.
+SHA-256 (`node:crypto`) of `normalised_fen + correct_uci + "opening_deviation"`, normalised FEN from `positions.normalise`.
 
 ### Tags
 `opening2anki`, `o2a::color::white|black`, `o2a::opening::<Opening_Name_With_Underscores>`, `o2a::tc::rapid|classical|...`, `o2a::source::book|engine`, `o2a::trigger::mistake|habit`. Tags reflect the first game that produced the card.

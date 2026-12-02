@@ -2,48 +2,46 @@
 
 ## Context
 
-See proposal.md. Backend (FastAPI) and frontend (Vite build output) exist; the Python toolchain is uv (see `setup-project-tooling`). Users may have neither Python nor Node.
+See proposal.md. Backend (Fastify, TypeScript), dashboard (Vite build output) and board module exist as npm workspaces. better-sqlite3 is a native module with prebuilt binaries per OS and Node ABI. Users may have neither Git nor npm experience.
 
 ## Goals / Non-Goals
 
 **Goals:**
-- One command after installation; works on Windows without WSL.
+- One download and a double-click after installing Node.js LTS; works on Windows without WSL.
 
 **Non-Goals:**
-- PyPI publication, installers, Docker, bundled Stockfish.
-- Automated releases (release pipeline change).
+- Installers, bundling Node.js itself or Stockfish, npm registry publication (possible later), automated releases (release pipeline change).
 
 ## Decisions
 
-### Serving the frontend
-`npm run build` writes to `frontend/dist`; `scripts/build_frontend.py` runs the build and copies the result to `backend/opening2anki/static/` (git-ignored). FastAPI mounts it at `/` with SPA fallback to `index.html` for non-`/api` paths. If the folder is missing, `/` returns a small HTML page explaining how to build the dashboard; the API keeps working.
+### Production build (`npm run build`)
+`scripts/build.ts`: (1) build `board/` (Anki bundle), (2) build the dashboard (`frontend/dist`), (3) bundle the backend with esbuild into `dist/app/opening2anki.mjs` (Node 22 target, ESM, better-sqlite3 kept external), (4) copy `backend/drizzle/` (migrations), `anki/` (note type, media), opening data and `frontend/dist` to `dist/app/`. The backend resolves these paths relative to its own file (`import.meta.url`), so it runs from any folder.
 
-### Installation path
-```
-install uv (one line, e.g. Windows: powershell -c "irm https://astral.sh/uv/install.ps1 | iex")
-git clone ... && cd opening2anki
-uv sync --project backend --no-dev            (downloads Python if needed)
-uv run --project backend python scripts/build_frontend.py   (needs Node 20+, or use the release zip)
-copy backend\.env.example backend\.env  -> set STOCKFISH_PATH, LICHESS_API_TOKEN
-double-click start-opening2anki.bat   (or: uv run --project backend opening2anki serve)
-```
-Prebuilt frontend assets attached to the GitHub release (zip) are an alternative for users without Node; documented as optional.
+### Serving the dashboard
+`@fastify/static` serves `dist/app/public` at `/` with SPA fallback to `index.html` for non-`/api` paths. If the folder is missing (developer clone without build), `/` returns a small HTML page explaining `npm run build`; the API keeps working.
+
+### Release packages
+`scripts/package-release.ts` runs on each OS (CI matrix windows-latest, macos-latest, ubuntu-latest): `npm ci --omit=dev` in a staging folder for the backend's runtime dependencies (installs the matching better-sqlite3 binary), copies `dist/app`, the start file for that OS, `LICENSE`, `README.md` and third-party licence files, and zips it as `opening2anki-<version>-<os>-<arch>.zip`. Packages are built for the Node major in `.nvmrc`; the start file checks the installed Node version and explains a mismatch.
 
 ### Start files and browser
-- `opening2anki serve` waits until `/api/health` answers, then opens `http://127.0.0.1:<port>` with Python's `webbrowser` module. `--no-browser` disables this (used by CI and tests).
-- If the port is busy, `serve` probes `/api/health`: an answering opening2anki instance -> open the browser and exit 0 (so a second double-click just shows the dashboard); anything else -> error, exit 1.
-- Start files in the repo root run `uv run --project backend opening2anki serve` (no venv activation; uv syncs the environment if dependencies changed after a `git pull`). The console window stays open and shows the log; closing it (or Ctrl+C) stops the app. `uv` not found -> the start file prints the uv install command and waits for a key press instead of flashing closed.
-  - Windows `start-opening2anki.bat` (double-click in Explorer; README shows how to pin a desktop shortcut).
-  - macOS `start-opening2anki.command` (executable bit set in git).
-  - Linux `start-opening2anki.sh` (executable bit set in git).
-- Alternatives rejected for v1: a tray icon or native window (extra GUI dependency per OS), a packaged `.exe` (PyInstaller; larger build and antivirus false positives). Can be revisited after v0.1.0.
+- `opening2anki serve` waits until `/api/health` answers, then opens `http://127.0.0.1:<port>` with `open`. `--no-browser` disables this (CI, tests).
+- If the port is busy, `serve` probes `/api/health`: an answering opening2anki instance -> open the browser and exit 0 (second double-click just shows the dashboard); anything else -> error, exit 1.
+- Start files check for `node` (>= 22) and run `node app/opening2anki.mjs serve` (release package) or `node dist/app/opening2anki.mjs serve` (built clone). Missing or too old Node -> the window explains how to install the LTS version (link to nodejs.org) and waits for a key press. The console window shows the log; closing it stops the app.
+  - Windows `start-opening2anki.bat`; macOS `start-opening2anki.command`; Linux `start-opening2anki.sh` (executable bits set in git and in the zip).
+- Alternatives rejected for v1: a tray icon or native window, a single executable (Node SEA is not yet suitable with native modules), installers.
+
+### Developer path
+```
+git clone ... && cd opening2anki
+npm ci && npm run build
+copy backend\.env.example backend\.env   -> set STOCKFISH_PATH, LICHESS_API_TOKEN
+double-click start-opening2anki.bat     (or: node dist/app/opening2anki.mjs serve)
+```
 
 ### Platforms
-Windows 10/11 (primary, manual smoke test), macOS and Linux (CI for backend/frontend; macOS smoke test best effort). Paths via `pathlib`; no shell-specific scripts (Python helper instead of bash/PowerShell).
+Windows 10/11 (primary, manual smoke test), macOS and Linux (CI build + package; macOS smoke test best effort). Paths via `node:path`; no shell-specific logic in the app.
 
 ## Risks / Trade-offs
 
-
-
-- [Node required to build the UI] -> Release zip with prebuilt assets as fallback.
-- [AnkiConnect CORS / binding issues] -> Troubleshooting section covers `webBindAddress` and add-on installation.
+- [Native module per OS and Node major] -> Packages built per OS on CI; start file checks the Node version.
+- [AnkiConnect setup] -> Setup checklist in the dashboard and troubleshooting section cover add-on installation and `webBindAddress`.

@@ -2,8 +2,8 @@
 
 ## 1. App skeleton
 
-- [ ] 1.1 Add `uvicorn`, `python-multipart` and dev `httpx`; implement `create_app()` with lifespan `init_db()`, `/api/health`, CORS for the Vite origins and the error handlers; verify a TestClient test for health, a 404 and a 422 response shape
-- [ ] 1.2 Remove `routes_repertoire.py`, add `api/schemas.py` and empty routers; verify the app imports and the OpenAPI schema lists all routers
+- [ ] 1.1 Add `fastify`, `fastify-type-provider-zod`, `@fastify/cors`, `@fastify/multipart`, `@fastify/swagger`, `@fastify/swagger-ui`; implement `buildApp(ctx)` with `initDatabase()` before listen, `/api/health`, CORS for the Vite origins and the error handler; verify an `app.inject()` test for health, a 404 and a 422 response shape
+- [ ] 1.2 Add `api/schemas.ts` and empty route plugins; verify the app builds and `/docs` lists all routes
 
 ## 2. Games
 
@@ -13,19 +13,19 @@
 
 ## 3. Sync and Anki
 
-- [ ] 3.1 Implement `POST /api/sync` (background thread, 202/409) and `GET /api/sync/status` incl. live progress; verify tests with a slow fake sync for the 409 case
+- [ ] 3.1 Implement `POST /api/sync` (background task, 202/409) and `GET /api/sync/status` incl. live progress; verify tests with a slow fake sync for the 409 case
 - [ ] 3.2 Implement `GET /api/anki/status` (reachable, version, pending, due) and `POST /api/anki/push-pending` (503 when unreachable); verify mocked tests
 
 ## 4. Statistics
 
-- [ ] 4.1 Implement `stats/aggregator.py` (overview incl. theory exits by side and mistakes by source, mistake rate by opening with `min_games`, weekly ISO series, repeated mistakes; dismissed cards count as no mistake); verify aggregator unit tests on a seeded DB
-- [ ] 4.2 Expose the four stats endpoints; verify one TestClient test per endpoint
+- [ ] 4.1 Implement `stats/aggregator.ts` (overview incl. theory exits by side and mistakes by source, mistake rate by opening with `min_games`, weekly ISO series, repeated mistakes; dismissed cards count as no mistake); verify aggregator unit tests on a seeded DB
+- [ ] 4.2 Expose the four stats endpoints; verify one `app.inject()` test per endpoint
 
 ## 4b. Cards and mastery
 
 
 - [ ] 4b.1 Implement `POST /api/cards/{id}/dismiss` and `/restore` (Anki note hint, pending card handling) and exclude dismissed cards from all stats; verify tests for dismiss/restore and stats before/after
-- [ ] 4b.2 Implement `GET /api/cards` (status/trigger filters, streak, relapses, repeat count) and `GET /api/stats/mastery`; verify TestClient tests on a seeded DB with active, learned, relapsed and dismissed cards
+- [ ] 4b.2 Implement `GET /api/cards` (status/trigger filters, streak, relapses, repeat count) and `GET /api/stats/mastery`; verify `app.inject()` tests on a seeded DB with active, learned, relapsed and dismissed cards
 
 ## 5. Settings and serve
 

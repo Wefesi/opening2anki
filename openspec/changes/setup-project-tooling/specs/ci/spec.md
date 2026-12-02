@@ -18,7 +18,7 @@ The repository SHALL run automated lint, format and test checks for the backend 
 - **THEN** the CI run for that pull request is reported as failed
 
 ### Requirement: Cross-platform test execution
-The backend checks SHALL run on Windows and on Linux with every supported Python version (3.11 and newer as declared by the package).
+The backend checks SHALL run on Windows and on Linux with every supported Node.js LTS version (22 and 24 as declared by the project).
 
 #### Scenario: Windows-only failure
 - **WHEN** a test fails only on Windows
@@ -44,3 +44,14 @@ On pull requests the CI SHALL fail when less than 90 % of the changed backend li
 #### Scenario: Untested new module
 - **WHEN** a pull request adds a backend module with 40 % of its lines covered
 - **THEN** the CI run for that pull request is reported as failed
+
+### Requirement: Dependency licence check
+The CI SHALL fail when a production or development dependency (direct or transitive) has a licence that is not on the project's licence allowlist.
+
+#### Scenario: GPL dependency added
+- **WHEN** a pull request adds a dependency licensed under GPL-3.0
+- **THEN** the CI run for that pull request is reported as failed and names the package and its licence
+
+#### Scenario: Allowed licences only
+- **WHEN** all dependencies are licensed under allowlisted licences
+- **THEN** the licence check passes

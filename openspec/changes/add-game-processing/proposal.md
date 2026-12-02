@@ -26,5 +26,5 @@ Order: change 9 of 16 (milestone: usable via CLI). Depends on `add-game-import`,
 
 ## Impact
 
-- Code: new `backend/opening2anki/pipeline.py`, new `backend/opening2anki/cli.py`, `Inaccuracy` model + migration, `docs/db_schema.md`, tests `test_pipeline.py`, `test_cli.py`.
-- Packaging: console script `opening2anki` in `pyproject.toml`.
+- Code: new `backend/src/pipeline.ts`, new `backend/src/cli.ts`, `Inaccuracy` model + migration, `docs/db_schema.md`, tests `pipeline.test.ts`, `cli.test.ts`.
+- Packaging: `bin` entry `opening2anki` in `backend/package.json`; dependency `commander` (MIT).

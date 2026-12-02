@@ -24,6 +24,6 @@ Order: change 3 of 16. Depends on `add-persistence`.
 
 ## Impact
 
-- Code: `backend/opening2anki/importer/pgn_importer.py`, new `backend/opening2anki/importer/opening_names.py` + bundled `backend/opening2anki/data/openings/*.tsv`, `backend/tests/test_pgn_importer.py`, `backend/tests/test_opening_names.py`, fixtures.
+- Code: `backend/src/importer/pgn_importer.ts`, new `backend/src/importer/opening_names.ts` + bundled `backend/src/data/openings/*.tsv`, `backend/test/pgn-importer.test.ts`, `backend/test/opening-names.test.ts`, fixtures.
 - Data: writes `games`.
-- Dependencies: `chess` (python-chess).
+- Dependencies: `chess.js` (BSD-2-Clause).

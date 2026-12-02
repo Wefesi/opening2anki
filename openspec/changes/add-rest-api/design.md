@@ -16,7 +16,7 @@ See proposal.md. All business logic exists in services from the earlier changes 
 ## Decisions
 
 ### App structure
-`create_app()` factory; lifespan runs `init_db()`. Routers under `/api`. Pydantic response models in `api/schemas.py`. Dependencies: `get_session`, settings snapshot.
+Fastify 5 with zod schemas (`fastify-type-provider-zod`) for requests and responses. `buildApp(ctx: AppContext)` factory (database, settings access, run lock, card targets passed in, no globals); `initDatabase()` runs before `listen`. Routes are Fastify plugins under `/api`; shared response schemas in `api/schemas.ts`; OpenAPI via `@fastify/swagger` at `/docs`. Tests use `app.inject()` (no network).
 
 ### Error format
 All errors: `{"error": {"code": "<snake_case>", "message": "...", "details": {...}}}` via exception handlers for `HTTPException`, `RequestValidationError` (422, details = field errors) and domain errors (`EngineNotFound` -> 503 `engine_not_found`, `RunInProgress` -> 409 `run_in_progress`, `AnkiUnreachable` -> 503 `anki_unreachable`).
@@ -27,8 +27,8 @@ All errors: `{"error": {"code": "<snake_case>", "message": "...", "details": {..
 | GET | `/api/health` | `{status:"ok"}` |
 | GET | `/api/games` | `page`, `page_size` (<=100), `color`, `time_control`, `outcome` (`bad_deviation`/`no_mistake`/`no_user_moves`), `theory_exit_by`, `reference_source`, `has_card`; newest first |
 | GET | `/api/games/{id}` | metadata, SAN move list, outcome, theory exit (ply, by), card event (ply, trigger, moves, loss, evals from the user's view, reference source, also-fine, master stats), inaccuracies (ply, moves, loss), card (status, pending/in Anki, streak x/3, relapses, repeat count) |
-| POST | `/api/games/import-pgn` | multipart `file`, optional `color`; runs import + processing synchronously in a worker thread (files are small) and returns both summaries; 409 if a run is active |
-| POST | `/api/sync` | starts `sync_all()` in a background thread, 202; 409 if running |
+| POST | `/api/games/import-pgn` | multipart `file`, optional `color`; runs import + processing within the request (async; files are small) and returns both summaries; 409 if a run is active |
+| POST | `/api/sync` | starts `sync_all()` as a background task in the same process (engine and network are async), 202; 409 if running |
 | GET | `/api/sync/status` | `running`, `started_at`, `progress` (phase, games done/total, current game), `last_summary` (in memory) |
 | GET | `/api/anki/status` | `reachable`, `version`, `pending_cards`, `due_cards` (findCards `deck:"<deck>" is:due`) |
 | POST | `/api/anki/push-pending` | push summary; 503 if unreachable |
@@ -50,7 +50,7 @@ Dismissed cards are counted as "no mistake" in all statistics endpoints.
 Timestamps are stored in UTC. Weekly statistics group by ISO week in the local time zone of the computer running the backend (decided with the user), so a game on Sunday 23:30 local time counts for that week.
 
 ### Network exposure
-`opening2anki serve` runs uvicorn on `127.0.0.1:8000` (`--port` option). CORS allows only `http://localhost:5173` and `http://127.0.0.1:5173`.
+`opening2anki serve` starts Fastify with `listen({host: "127.0.0.1", port: 8000})` (`--port` option). CORS allows only `http://localhost:5173` and `http://127.0.0.1:5173`.
 
 ## Risks / Trade-offs
 

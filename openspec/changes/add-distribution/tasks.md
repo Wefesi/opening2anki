@@ -1,23 +1,26 @@
 # Tasks
 
-## 1. Single-command app
+## 1. Build and serve
 
-- [ ] 1.1 Add `scripts/build_frontend.py` (npm ci + build, copy to `backend/opening2anki/static/`, cross-platform) and git-ignore the static folder; verify it runs on Windows and Linux
-- [ ] 1.2 Mount static files with SPA fallback and the "not built" page in `create_app()`; verify TestClient tests for `/`, a deep link, `/api/health` and the not-built case
-- [ ] 1.3 Include the static folder as package data in `pyproject.toml`; verify a wheel built with `uv build` and installed into a fresh environment serves the dashboard
-- [ ] 1.4 Extend `opening2anki serve`: open the browser after the health check, `--no-browser`, detect a running instance on a busy port (open browser, exit 0) vs. foreign program (exit 1); verify CLI tests with a patched `webbrowser` and a dummy socket
-- [ ] 1.5 Add `start-opening2anki.bat`, `start-opening2anki.command`, `start-opening2anki.sh` (run `uv run --project backend opening2anki serve`, helpful message with the uv install command + pause when uv is missing; executable bits in git); verify by double-clicking on Windows and running the scripts on Linux/macOS
+- [ ] 1.1 Implement `scripts/build.ts` (board bundle, dashboard, esbuild backend bundle, copy migrations/anki/data/dashboard to `dist/app/`, paths relative to `import.meta.url`); verify `node dist/app/opening2anki.mjs --help` works from another working directory on Windows and Linux
+- [ ] 1.2 Serve the dashboard with `@fastify/static` (SPA fallback) and the "not built" page; verify `app.inject()` tests for `/`, a deep link, `/api/health` and the not-built case
+- [ ] 1.3 Extend `opening2anki serve`: open the browser after the health check (`open`), `--no-browser`, detect a running instance on a busy port (open browser, exit 0) vs. foreign program (exit 1); verify CLI tests with a mocked `open` and a dummy server
 
-## 2. Documentation
+## 2. Packages and start files
 
-- [ ] 2.1 README: pitch, features, screenshots, prerequisites; verify by reading on GitHub
-- [ ] 2.2 README: installation per OS (Windows first), double-click start incl. desktop shortcut, and Stockfish/AnkiConnect/Lichess token setup; verify by following it on a clean Windows user account
-- [ ] 2.3 README: configuration reference for every bootstrap and user setting; verify against `Settings` and the user settings defaults
-- [ ] 2.4 README: first-sync and manual-import workflows plus troubleshooting; verify each troubleshooting case by reproducing it
-- [ ] 2.5 Refresh `docs/project_overview.md` to the final architecture; verify no references to removed features remain
-- [ ] 2.6 README section "Third-party components" (Lichess chess-openings dataset CC0, bundled fonts SIL OFL, runtime dependencies) with source and licence; verify every bundled third-party file is listed and its licence file is present
+- [ ] 2.1 Implement `scripts/package-release.ts` (staging, `npm ci --omit=dev`, copy build, start file, licences; zip per OS/arch); verify on Windows and Linux that an unpacked package starts without npm
+- [ ] 2.2 Add `start-opening2anki.bat`, `.command`, `.sh` (Node >= 22 check with install hint and pause, run the app from the package or a built clone; executable bits); verify by double-clicking on Windows and running the scripts on Linux/macOS, with and without Node
 
-## 3. Verification
+## 3. Documentation
 
-- [ ] 3.1 Add a Playwright project that runs all E2E journeys against the built dashboard served by `opening2anki serve` (no Vite) and include it in the CI `e2e` job; verify green in Chromium and Firefox
-- [ ] 3.2 End-to-end smoke test on a clean Windows environment (install, serve, sync, cards in Anki Desktop and AnkiDroid) and on Linux; verify and record the results
+- [ ] 3.1 README: pitch, features, screenshots, prerequisites; verify by reading on GitHub
+- [ ] 3.2 README: installation per OS (release package first, developer path second), double-click start incl. desktop shortcut, Stockfish/AnkiConnect/Lichess token setup (verify the AnkiConnect add-on code); verify by following it on a clean Windows user account
+- [ ] 3.3 README: configuration reference for every bootstrap and user setting; verify against the zod schemas
+- [ ] 3.4 README: first-sync and manual-import workflows plus troubleshooting; verify each troubleshooting case by reproducing it
+- [ ] 3.5 README section "Third-party components" (chess.js, Lichess chess-openings dataset, bundled fonts, runtime dependencies) with source and licence, generated from the licence check output where possible; verify every bundled third-party file is listed and its licence file is present
+- [ ] 3.6 Refresh `docs/project_overview.md` to the final architecture; verify no references to removed features remain
+
+## 4. Verification
+
+- [ ] 4.1 Add a Playwright project that runs all E2E journeys against the built app served by `opening2anki serve` (no Vite) and include it in the CI `e2e` job; verify green in Chromium and Firefox
+- [ ] 4.2 End-to-end smoke test with the release package on a clean Windows environment (Node LTS, Stockfish, Anki: start, setup checklist, sync, cards in Anki Desktop and AnkiDroid) and on Linux; verify and record the results

@@ -2,25 +2,24 @@
 
 ## 1. Configuration
 
-- [ ] 1.1 Add `pydantic-settings` and `platformdirs` (`uv add`); implement the bootstrap `Settings` class and cached `get_settings()` (database URL defaulting to the per-user data folder, Stockfish path, engine threads/hash, AnkiConnect URL, Lichess token as `SecretStr`); verify `tests/test_config.py`: defaults without `.env` (incl. data-folder path, created on demand), overrides with `.env`, token absent from `repr(get_settings())`
-- [ ] 1.2 Rewrite `backend/.env.example` with every bootstrap key plus the optional seed keys (`LICHESS_USERNAME`, `CHESSCOM_USERNAME`), each commented; verify every `Settings` field appears in it
+- [ ] 1.1 Add `zod`, `dotenv`, `env-paths`, `pino`; implement `loadBootstrapSettings()` (zod schema; `DATABASE_PATH` defaulting to the per-user data folder, Stockfish path, engine threads/hash, AnkiConnect URL, Lichess token as a redacted secret) and the pino logger with redaction; verify `test/config.test.ts`: defaults without `.env` (incl. data-folder path, created on demand), overrides with `.env`, token absent from `JSON.stringify`, `util.inspect` and log output
+- [ ] 1.2 Rewrite `backend/.env.example` with every bootstrap key plus the optional seed keys (`LICHESS_USERNAME`, `CHESSCOM_USERNAME`), each commented; verify a test that every schema key appears in it
 
 ## 2. Persistence core
 
-- [ ] 2.1 Add `sqlmodel`; implement SQLModel entities `Game`, `CardMapping`, `SyncState`, `Setting` per design.md; verify `SQLModel.metadata.create_all` on a temp DB creates the four tables (fast path for unit tests)
-- [ ] 2.2 Implement `session.py`: engine from `DATABASE_URL`, `PRAGMA foreign_keys=ON` and `journal_mode=WAL` listener, `get_session()` generator; verify a test reading both PRAGMAs
-- [ ] 2.3 Write `tests/test_db.py`: game round trip, duplicate `(source, external_id)` raises `IntegrityError`, duplicate `card_hash` raises, two games linking one card, deleting the source game nulls `source_game_id`, duplicate sync cursor raises; verify `uv run pytest` passes
+- [ ] 2.1 Add `better-sqlite3`, `drizzle-orm` and dev `drizzle-kit`; implement `schema.ts` (`games`, `card_mapping`, `sync_state`, `settings`) and `openDatabase()` with the PRAGMAs; verify a test reading both PRAGMAs on a temp DB
+- [ ] 2.2 Write `test/db.test.ts`: game round trip, duplicate `(source, external_id)` rejected, duplicate `card_hash` rejected, two games linking one card, deleting the source game nulls `source_game_id`, duplicate sync cursor rejected; verify `npm test -w backend` passes
 
 ## 3. Migrations
 
-- [ ] 3.1 Add `alembic`; migrations package `backend/opening2anki/db/migrations/` (package data), `env.py` with `render_as_batch=True` and `SQLModel.metadata`, `script.py.mako` importing `sqlmodel`, developer `alembic.ini`; autogenerate and review `0001_initial`; verify `uv run alembic upgrade head` creates all tables on an empty DB
-- [ ] 3.2 Implement idempotent `init_db()`: backup copy of an existing DB with pending migrations, `upgrade head` from code, settings seeding, clear error naming the backup on failure; verify tests: first start, second start (no backup, no change), simulated older DB upgraded with data kept and backup created, failing migration stops with backup name
-- [ ] 3.3 Add guard tests in `tests/test_migrations.py`: (a) empty DB upgraded to head matches `SQLModel.metadata` (Alembic `compare_metadata`), (b) every table/column appears in `docs/db_schema.md`; verify both fail when a model column is added without migration / documentation
+- [ ] 3.1 Configure drizzle-kit (`drizzle.config.ts`), generate and review the first migration; verify it creates all tables on an empty DB
+- [ ] 3.2 Implement `initDatabase()` (backup of an existing DB with pending migrations, migrate, seed settings, error naming the backup); verify tests: first start, second start (no backup, no change), older DB migrated with data kept and backup created, failing migration stops with backup name
+- [ ] 3.3 Add guard checks: CI step `drizzle-kit generate` must not create a new migration, test comparing a migrated DB with the schema, test that every table/column appears in `docs/db_schema.md`; verify each fails when a column is added without migration / documentation
 
 ## 4. User settings
 
-- [ ] 4.1 Implement user settings access on the `settings` table (defaults registry for all project settings, read all, validated update incl. cross-field rules, seeding from env on first start); verify tests for defaults, env seeding, DB-wins-after-seeding and rejection of invalid values with field names (incl. inaccuracy >= mistake threshold and depth ordering)
+- [ ] 4.1 Implement user settings (zod schema with defaults as registry, read all, validated update incl. cross-field rules, seeding from env on first start), always passed via `AppContext`; verify tests for defaults, env seeding, DB-wins-after-seeding and rejection of invalid values with field names (incl. inaccuracy >= mistake threshold and depth ordering)
 
 ## 5. Documentation and cleanup
 
-- [ ] 5.1 Delete `backend/opening2anki/db/schema.sql`; rewrite `docs/db_schema.md` for the core schema (incl. `alembic_version`, note that feature tables are added by later migrations); verify `grep -r schema.sql` finds nothing and the docs guard test passes
+- [ ] 5.1 Rewrite `docs/db_schema.md` (the old `schema.sql` was removed with the Python backend in change 1) for the core schema (incl. the migrations table and a note that feature tables are added by later migrations); verify `git grep schema.sql` finds nothing and the docs guard test passes

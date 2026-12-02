@@ -24,7 +24,7 @@ Order: change 10 of 16. Depends on `add-game-processing`.
 
 ## Impact
 
-- Code: `backend/opening2anki/sync/{lichess_client.py,chesscom_client.py,sync_service.py}`, `backend/opening2anki/cli.py`, `backend/tests/test_sync.py`.
+- Code: `backend/src/sync/{lichess_client.ts,chesscom_client.ts,sync_service.ts}`, `backend/src/cli.ts`, `backend/test/sync.test.ts`.
 - Data: `sync_state`, `games`.
 - External: `lichess.org/api/games/user/{user}`, `api.chess.com/pub/player/{user}/games/...`.
 - Removes `APScheduler` from the plan.

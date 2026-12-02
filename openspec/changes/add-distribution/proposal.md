@@ -2,29 +2,31 @@
 
 ## Why
 
-opening2anki is meant to be cloned and run by other chess players on their own machines. Today running it needs two processes and knowledge of the codebase. A single start command, double-click start files and clear setup documentation for Windows, macOS and Linux make it usable for others.
+opening2anki is meant to be used by other chess players on their own machines (and possibly later as a public website). Today running it needs a clone, npm and knowledge of the codebase. A ready-to-run package per operating system, double-click start files and clear setup documentation make it usable for others with nothing but Node.js, Stockfish and Anki installed.
 
 Order: change 15 of 16. Depends on `add-dashboard-insights` (complete UI).
 
 ## What Changes
 
 - `opening2anki serve` additionally serves the built dashboard, so one command and one URL run the whole app.
-- Clear message when the dashboard has not been built yet.
-- Double-click start files for Windows, macOS and Linux that start the app and open the dashboard in the default browser automatically; starting again while the app runs just opens the dashboard.
-- Installation via **uv** (installs the right Python automatically) plus a frontend build step, documented for Windows (primary), macOS and Linux.
-- README: pitch, features, prerequisites (uv, Stockfish, Anki + AnkiConnect, optional Lichess token), configuration reference, first-sync workflow, troubleshooting.
-- End-to-end smoke test on a clean Windows and Linux environment.
+- Clear message when the dashboard has not been built yet (developer clones).
+- Production build: the backend bundled with esbuild into one JavaScript file, the dashboard built with Vite, migrations, card board media and opening data alongside.
+- Release packages per operating system (Windows, macOS, Linux zip) containing the build, the production dependencies for that system (incl. the native SQLite module) and the start file; users only need Node.js LTS.
+- Double-click start files for Windows, macOS and Linux that check for Node.js, start the app and open the dashboard in the default browser; starting again while the app runs just opens the dashboard.
+- README: pitch, features, prerequisites (Node.js LTS, Stockfish, Anki + AnkiConnect, optional Lichess token), installation per OS, configuration reference, first-sync workflow, troubleshooting, third-party components.
+- End-to-end runs against the built app, and a smoke test on clean Windows and Linux environments.
 
 ## Capabilities
 
 ### New Capabilities
-- `distribution`: Installation, single-command start, start files, supported platforms and setup documentation.
+- `distribution`: Release packages, single-command start, start files, supported platforms and setup documentation.
 
 ### Modified Capabilities
 - `cli`: `opening2anki serve` also serves the dashboard, opens the browser by default and detects an already running instance.
 
 ## Impact
 
-- Code: `backend/opening2anki/main.py` (static files), `backend/opening2anki/cli.py` (`serve` browser handling), build helper script `scripts/build_frontend.py`, `pyproject.toml` package data.
-- Start files: `start-opening2anki.bat` (Windows), `start-opening2anki.command` (macOS), `start-opening2anki.sh` (Linux) in the repository root.
+- Code: `backend/src/main.ts` (static files via `@fastify/static`), `backend/src/cli.ts` (`serve` browser handling via `open`), `scripts/build.ts`, `scripts/package-release.ts`.
+- Start files: `start-opening2anki.bat` (Windows), `start-opening2anki.command` (macOS), `start-opening2anki.sh` (Linux).
 - Docs: `README.md`, `docs/`.
+- Dependencies: `@fastify/static`, `open` (MIT); dev: `esbuild` (MIT).

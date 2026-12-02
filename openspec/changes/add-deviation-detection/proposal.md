@@ -26,6 +26,6 @@ Order: change 6 of 16. Depends on `add-opening-book`, `add-engine-analysis`. Pur
 
 ## Impact
 
-- Code: `backend/opening2anki/analysis/deviation_detector.py`, `backend/tests/test_deviation_detector.py`.
+- Code: `backend/src/analysis/deviation_detector.ts`, `backend/test/deviation-detector.test.ts`.
 - Uses: `opening-book`, `engine-analysis` (combined search, evaluation cache); settings `mistake_threshold_cp`, `inaccuracy_threshold_cp`, `habit_repeat_count`, `quick_check_depth`, `engine_depth`, `verify_depth`, `verify_margin_cp`, `min_master_games`, `max_opening_ply`.
 - Inputs from persistence (injected lookups): previous inaccuracy counts per (position, move), existing cards per position.

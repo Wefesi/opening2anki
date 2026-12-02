@@ -23,5 +23,5 @@ Order: change 8 of 16. Depends on `add-card-generation`, `add-persistence`.
 
 ## Impact
 
-- Code: `backend/opening2anki/cards/ankiconnect_client.py`, `backend/opening2anki/cards/anki_sync.py` (`push_pending`), `backend/tests/test_ankiconnect.py`.
+- Code: `backend/src/cards/ankiconnect_client.ts`, `backend/src/cards/anki_sync.ts` (`push_pending`), `backend/test/ankiconnect.test.ts`.
 - External: AnkiConnect add-on on `ANKICONNECT_URL`.

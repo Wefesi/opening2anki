@@ -29,7 +29,7 @@ Order: change 7 of 16. Depends on `add-deviation-detection` (event details) and 
 
 ## Impact
 
-- Code: `backend/opening2anki/cards/card_generator.py`, `anki/note_type.json`, `backend/tests/test_cards.py`, new `board/` (TypeScript source, esbuild bundle, vitest tests) and built `anki/media/_o2a_board.js` / `_o2a_board.css`.
+- Code: `backend/src/cards/card_generator.ts`, `anki/note_type.json`, `backend/test/cards.test.ts`, new `board/` (TypeScript source, esbuild bundle, vitest tests) and built `anki/media/_o2a_board.js` / `_o2a_board.css`.
 - Dependencies (board only, bundled): `chess.js` (BSD-2-Clause); dev: `esbuild`, `vitest`, `jsdom`.
 - CI: small Node job that tests the board module and checks the committed bundle is up to date.
 - Docs: new `docs/design.md`.

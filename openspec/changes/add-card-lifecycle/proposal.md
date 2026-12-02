@@ -24,4 +24,4 @@ Order: change 11 of 16. Depends on `add-game-processing`, `add-anki-integration`
 
 ## Impact
 
-- Code: `backend/opening2anki/cards/lifecycle.py`, pipeline hook registration, `anki_sync.py` (reconcile), `CardEvent` model and new `card_mapping` columns + migration, `docs/db_schema.md`, tests `test_lifecycle.py`.
+- Code: `backend/src/cards/lifecycle.ts`, pipeline hook registration, `anki-sync.ts` (reconcile), `CardEvent` model and new `card_mapping` columns + migration, `docs/db_schema.md`, tests `lifecycle.test.ts`.

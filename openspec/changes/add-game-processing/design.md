@@ -17,7 +17,7 @@ See proposal.md. The detector is pure and needs two lookups (`inaccuracy_count`,
 
 ### Pipeline (`process_unprocessed`)
 1. Snapshot settings; open one `EngineAnalyzer`; build provider. Engine missing -> abort before any game.
-2. For each unprocessed game (oldest first, so habits follow the real game order), inside one DB transaction per game:
+2. For each unprocessed game (oldest first, so habits follow the real game order), detection first (async: engine and network), then one short synchronous DB transaction per game for all writes:
    a. detect (lookups: habit count from `inaccuracies`, `cards_at` from `card_mapping`);
    b. store inaccuracies;
    c. card event: compute hash; create the card (pending, trigger, reference source, also-fine) if absent, else link the game (repeat); set `games.card_mapping_id`;
@@ -27,13 +27,13 @@ See proposal.md. The detector is pure and needs two lookups (`inaccuracy_count`,
 Extension point: a list of per-game hooks called after step 2c with the detection result (used by the card lifecycle change for card visits).
 
 ### Inaccuracies table
-`inaccuracies`: `id`, `game_id` (FK -> games, `ON DELETE CASCADE`), `ply`, `fen` (normalised), `played_uci`, `reference_uci`, `cp_loss`, `created_at`; index (`fen`, `played_uci`); migration `0004_inaccuracies`.
+`inaccuracies`: `id`, `game_id` (FK -> games, `ON DELETE CASCADE`), `ply`, `fen` (normalised), `played_uci`, `reference_uci`, `cp_loss`, `created_at`; index (`fen`, `played_uci`); its own generated migration.
 
 ### Progress and locking
 In-memory `RunProgress` (phase `fetching` | `analysing` | `pushing`, games done/total, current game id, user moves judged in the current game) updated through the detector's `on_progress`. A process-wide lock prevents concurrent runs (CLI and API share the same function; the API change adds a cross-process file lock if needed).
 
 ### CLI
-`argparse` with subcommands; console script `opening2anki = opening2anki.cli:main`. Exit codes: 0 ok, 1 fatal (e.g. Stockfish missing, DB unusable, file unreadable), 2 completed with per-game or per-card failures.
+`commander` with subcommands; `bin: { "opening2anki": ... }` in `backend/package.json` (development: `npm run cli -w backend -- <command>` via tsx). Exit codes: 0 ok, 1 fatal (e.g. Stockfish missing, DB unusable, file unreadable), 2 completed with per-game or per-card failures.
 
 ## Risks / Trade-offs
 

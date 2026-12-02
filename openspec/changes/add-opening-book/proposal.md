@@ -24,6 +24,6 @@ Order: change 4 of 16. Depends on `add-persistence`.
 
 ## Impact
 
-- Code: new `backend/opening2anki/opening_book/{base.py,masters_explorer.py}`, new `backend/opening2anki/positions.py` (normalisation), `OpeningCache` model + migration, `backend/tests/test_opening_book.py`, `docs/db_schema.md`.
+- Code: new `backend/src/opening_book/{base.ts,masters_explorer.ts}`, new `backend/src/positions.ts` (normalisation), `OpeningCache` model + migration, `backend/test/opening-book.test.ts`, `docs/db_schema.md`.
 - External: `explorer.lichess.ovh/masters`.
-- Dependencies: `requests`; dev: `responses`.
+- Dependencies: none at runtime (built-in `fetch`); dev: `msw` (MIT).

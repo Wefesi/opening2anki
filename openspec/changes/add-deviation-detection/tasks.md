@@ -3,7 +3,7 @@
 ## 1. Result types and fakes
 
 - [ ] 1.1 Implement `OpeningOutcome`, `Trigger`, `JudgedMove`, `CardVisit` and `DetectionResult`; verify they serialise to plain dicts in a unit test
-- [ ] 1.2 Add deterministic fakes (provider by FEN, engine scores by move and depth with call counter, `inaccuracy_count` and `cards_at` lookups) in `tests/conftest.py`; verify they are importable
+- [ ] 1.2 Add deterministic fakes (provider by FEN, engine scores by move and depth with call counter, `inaccuracy_count` and `cards_at` lookups) in `backend/test/fakes.ts`; verify they are importable
 
 ## 2. Detector
 
@@ -16,5 +16,5 @@
 
 ## 3. Integration check
 
-- [ ] 3.1 Add an engine-dependent integration test (Threads=1) using the Dutch game (`tests/fixtures/dutch_c3.pgn`) with a cached Masters fixture (5 master games after 5.c3): verify theory exit ply 10 by the opponent, 5...d6 judged with loss >= 30 (inaccuracy or mistake), 13...O-O judged as mistake with reference `Bd5` when reached, and source `engine`
+- [ ] 3.1 Add an engine-dependent integration test (Threads=1) using the Dutch game (`backend/test/fixtures/dutch_c3.pgn`) with a cached Masters fixture (5 master games after 5.c3): verify theory exit ply 10 by the opponent, 5...d6 judged with loss >= 30 (inaccuracy or mistake), 13...O-O judged as mistake with reference `Bd5` when reached, and source `engine`
 - [ ] 3.2 Add a benchmark command/test (not in CI) that analyses `examples/sample_games.pgn` with an empty cache and again with a warm cache and prints the time per game; run it on the user's Windows PC and record the numbers in design.md

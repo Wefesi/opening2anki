@@ -37,8 +37,8 @@ outcome = card_event ? card_event : no_mistake / no_user_moves
 ```
 
 ### Combined search (fixes inconsistent numbers seen in the example game)
-- Book mode: one search with `root_moves = book moves + played`, multipv = all; reference = best book move.
-- Engine mode: unrestricted multipv-5 search; if the played move is among the lines, use it; otherwise one search with `root_moves = top-5 + played`, and **all** numbers (reference, alternatives, played) come from that single search.
+- Book mode: one search with `searchmoves = book moves + played`, multipv = all; reference = best book move.
+- Engine mode: unrestricted multipv-5 search; if the played move is among the lines, use it; otherwise one search with `searchmoves = top-5 + played`, and **all** numbers (reference, alternatives, played) come from that single search.
 - loss = max(0, score(reference) - score(played)); `also_fine` = other evaluated moves with loss < inaccuracy threshold.
 
 ### Staged evaluation

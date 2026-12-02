@@ -4,13 +4,13 @@
 
 Other users should get versioned downloads with a changelog, and releasing must not depend on manual version bumps. Merges to `main` already carry conventional-commit titles, which is all a release bot needs.
 
-Order: change 16 of 16. Depends on `add-distribution` (wheel with dashboard, smoke test).
+Order: change 16 of 16. Depends on `add-distribution` (build, per-OS packages, smoke test).
 
 ## What Changes
 
 - Every merge to `main` runs the full CI and then updates an automated release pull request (version bump + changelog from conventional commits).
-- Merging that pull request tags the version and publishes a GitHub Release with the Python wheel (incl. dashboard) and a prebuilt dashboard zip, only if all CI checks pass.
-- Versions kept in sync across `pyproject.toml` and `frontend/package.json`; first release `v0.1.0`.
+- Merging that pull request tags the version and publishes a GitHub Release with ready-to-run packages for Windows, macOS and Linux, only if all CI checks pass.
+- Versions kept in sync across all workspace `package.json` files; first release `v0.1.0`.
 - README sections "Contributing" (commit rules) and "Releases".
 
 ## Capabilities

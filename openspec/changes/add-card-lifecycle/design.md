@@ -15,7 +15,7 @@ See proposal.md. The detector already reports card visits (position, played move
 
 ## Decisions
 
-### Data model (migration `0005_card_lifecycle`)
+### Data model (its own generated migration)
 - `card_mapping` gains `status` (`active` | `learned` | `dismissed`, default `active`), `mastery_streak` (int), `learned_at`, `dismissed_at`, `relapse_count` (int), `anki_suspended` (bool).
 - `card_events`: `id`, `card_id` (FK -> card_mapping, `ON DELETE CASCADE`), `game_id` (FK -> games, `ON DELETE SET NULL`, nullable), `event` (`created` | `repeated` | `correct` | `wrong` | `learned` | `relapsed` | `dismissed` | `restored` | `suspended` | `unsuspended`), `created_at`. Existing cards get a `created` event in the migration.
 

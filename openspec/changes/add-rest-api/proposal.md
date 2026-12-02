@@ -8,7 +8,7 @@ Order: change 12 of 16. Depends on `add-game-processing`, `add-platform-sync`, `
 
 ## What Changes
 
-- FastAPI application bound to localhost with consistent JSON errors and CORS for the Vite dev server.
+- Fastify application bound to localhost with consistent JSON errors and CORS for the Vite dev server.
 - Endpoints for games (list with filters, detail, PGN upload), sync (trigger in background, status), Anki (status, push pending), statistics (overview, mistake rate by opening, weekly rate, repeated mistakes), dismissing/restoring mistakes, card list with mastery progress, mastery statistics (learned from cards), and settings (read, validated update).
 - `opening2anki serve` CLI command starting the API.
 
@@ -22,5 +22,5 @@ Order: change 12 of 16. Depends on `add-game-processing`, `add-platform-sync`, `
 
 ## Impact
 
-- Code: `backend/opening2anki/main.py`, `backend/opening2anki/api/{routes_games,routes_sync,routes_anki,routes_stats,routes_settings}.py` (replaces `routes_repertoire.py`), `backend/opening2anki/stats/aggregator.py`, `backend/opening2anki/api/schemas.py`, tests `test_api_*.py`.
-- Dependencies: `uvicorn`, `python-multipart`; dev: `httpx` (TestClient).
+- Code: `backend/src/main.ts`, `backend/src/api/{games,sync,anki,stats,settings,cards,setup}.ts` `backend/src/stats/aggregator.ts`, `backend/src/api/schemas.ts`, tests `test_api_*.py`.
+- Dependencies: `fastify`, `fastify-type-provider-zod`, `@fastify/cors`, `@fastify/multipart`, `@fastify/swagger`, `@fastify/swagger-ui` (all MIT).

@@ -7,11 +7,11 @@ Publishes versioned releases of opening2anki automatically from the main branch,
 ## ADDED Requirements
 
 ### Requirement: Versioned release
-Releases SHALL be tagged with semantic versions, starting with `v0.1.0`, after an end-to-end check on a clean environment. The version SHALL be identical in the Python package, the frontend package and the tag.
+Releases SHALL be tagged with semantic versions, starting with `v0.1.0`, after an end-to-end check on a clean environment. The version SHALL be identical in all workspace packages and the tag.
 
 #### Scenario: First release
 - **WHEN** the end-to-end check passes and the first release pull request is merged
-- **THEN** the tag `v0.1.0` exists on `main` and both packages report version 0.1.0
+- **THEN** the tag `v0.1.0` exists on `main` and all packages report version 0.1.0
 
 ### Requirement: Automated release preparation on merge
 Every merge to `main` SHALL run the full CI checks and, if they pass, SHALL create or update a release pull request that contains the next semantic version derived from the conventional commit messages since the last release and the corresponding changelog entries.
@@ -29,8 +29,8 @@ Every merge to `main` SHALL run the full CI checks and, if they pass, SHALL crea
 - **THEN** the release pull request is not created or updated
 
 ### Requirement: Automated publication
-Merging the release pull request SHALL create the version tag and a GitHub Release containing the changelog, the installable Python package with the built dashboard, and a zip archive of the prebuilt dashboard. Publication MUST only happen when all CI checks pass on that commit.
+Merging the release pull request SHALL create the version tag and a GitHub Release containing the changelog, and a ready-to-run package for Windows, macOS and Linux. Publication MUST only happen when all CI checks pass on that commit.
 
 #### Scenario: Release pull request merged
 - **WHEN** the release pull request for 0.2.0 is merged and all checks pass
-- **THEN** tag `v0.2.0` and a GitHub Release with the wheel and the dashboard zip exist
+- **THEN** tag `v0.2.0` and a GitHub Release with the three OS packages exist

@@ -2,7 +2,7 @@
 
 ## Context
 
-See proposal.md. Depends on `add-persistence` (settings incl. `min_master_games`, bootstrap token, Alembic). python-chess is available from `add-game-import`.
+See proposal.md. Depends on `add-persistence` (settings incl. `min_master_games`, bootstrap token, migrations). chess.js is available from `add-game-import`. HTTP uses the built-in `fetch`.
 
 ## Goals / Non-Goals
 
@@ -23,7 +23,7 @@ See proposal.md. Depends on `add-persistence` (settings incl. `min_master_games`
 `OpeningBookProvider.get_book_moves(fen) -> list[BookMoveInfo]` and `is_in_book(fen, move)`. `BookMoveInfo` = uci, san, total games, white/draw/black counts. Only `MastersExplorerProvider` is implemented. "In book" = move present with `total >= min_master_games`; the filter lives in the provider base so all future providers share it.
 
 ### Masters provider and cache
-Base URL from the bootstrap setting `MASTERS_EXPLORER_URL` (default `https://explorer.lichess.ovh`; overridable for tests and end-to-end mocks). Request `GET <base>/masters?fen=<fen>&moves=20&topGames=0` with `Authorization: Bearer <token>` when configured. Cache table `opening_cache` (`fen` UNIQUE normalised, `master_data_json`, timestamps; migration `0002_opening_cache`). The cache stores the raw response JSON; the min-games filter is applied on read so changing the setting needs no cache rebuild. Rate limiter: at most 1 request in flight, ~4 requests/s. HTTP 429 -> wait 60 s and retry (max 3 tries); timeouts / 5xx -> exponential backoff, max 3 tries; then raise `OpeningBookUnavailable`. A failed lookup is never cached and never treated as "no book moves".
+Base URL from the bootstrap setting `MASTERS_EXPLORER_URL` (default `https://explorer.lichess.ovh`; overridable for tests and end-to-end mocks). Request `GET <base>/masters?fen=<fen>&moves=20&topGames=0` with `Authorization: Bearer <token>` when configured. Cache table `opening_cache` (`fen` UNIQUE normalised, `master_data_json`, timestamps; its own generated migration). The cache stores the raw response JSON; the min-games filter is applied on read so changing the setting needs no cache rebuild. Rate limiter: at most 1 request in flight, ~4 requests/s. HTTP 429 -> wait 60 s and retry (max 3 tries); timeouts / 5xx -> exponential backoff, max 3 tries; then raise `OpeningBookUnavailable`. A failed lookup is never cached and never treated as "no book moves".
 
 ## Risks / Trade-offs
 

@@ -7,7 +7,7 @@ Defines how opening2anki obtains its configuration: machine-specific bootstrap s
 ## ADDED Requirements
 
 ### Requirement: Bootstrap settings from the environment
-The system SHALL read bootstrap settings (database URL, Stockfish path, engine threads and hash size, AnkiConnect URL, Lichess API token) from environment variables and an optional `.env` file, and SHALL fall back to documented defaults when a value is absent.
+The system SHALL read bootstrap settings (database path, Stockfish path, engine threads and hash size, AnkiConnect URL, Lichess API token) from environment variables and an optional `.env` file, and SHALL fall back to documented defaults when a value is absent.
 
 #### Scenario: No .env file present
 - **WHEN** the application starts without a `.env` file and without related environment variables
@@ -18,14 +18,14 @@ The system SHALL read bootstrap settings (database URL, Stockfish path, engine t
 - **THEN** the application uses `http://127.0.0.1:9999` for AnkiConnect
 
 ### Requirement: Default data location
-Without an explicit database URL the system SHALL store its database in the per-user application data folder of the operating system and SHALL create that folder if needed, independent of the directory the application was started from. The effective database location SHALL be available as read-only information.
+Without an explicit database path the system SHALL store its database in the per-user application data folder of the operating system and SHALL create that folder if needed, independent of the directory the application was started from. The effective database location SHALL be available as read-only information.
 
 #### Scenario: Started from different folders
 - **WHEN** the application is started once from the repository folder and once via a start file from another working directory
 - **THEN** both starts use the same database
 
-#### Scenario: Explicit database URL
-- **WHEN** `DATABASE_URL` points to `D:/chess/o2a.db`
+#### Scenario: Explicit database path
+- **WHEN** `DATABASE_PATH` is set to `D:/chess/o2a.db`
 - **THEN** that file is used and reported as the database location
 
 ### Requirement: Secrets are never exposed

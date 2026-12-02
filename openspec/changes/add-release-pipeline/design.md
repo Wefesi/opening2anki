@@ -2,7 +2,7 @@
 
 ## Context
 
-See proposal.md. CI (`ci.yml`) runs backend and frontend checks; the distribution change makes the wheel include the built dashboard. Commit titles follow Conventional Commits (squash merges per change).
+See proposal.md. CI (`ci.yml`) runs backend and frontend checks; the distribution change provides `npm run build` and `scripts/package-release.ts` for per-OS packages. Commit titles follow Conventional Commits (squash merges per change).
 
 ## Goals / Non-Goals
 
@@ -31,12 +31,12 @@ merge to main
                                        |
                                        v
                           [publish assets]
-                          uv build (wheel + sdist, with built dashboard)
+                          build + package per OS (windows, macos, ubuntu matrix): opening2anki-<version>-<os>-<arch>.zip
                           dashboard zip (frontend/dist)
                           upload to the GitHub Release
 ```
 - Version bumps follow conventional commits: `fix:` -> patch, `feat:` -> minor, `feat!`/`BREAKING CHANGE` -> major (minor while < 1.0); `chore:`/`docs:` alone create no release.
-- `release-please-config.json` (release type `python`, `extra-files` for `frontend/package.json`) and `.release-please-manifest.json` keep both version numbers in sync. The first release is forced to `0.1.0` with `release-as`, removed afterwards.
+- `release-please-config.json` (release type `node` for the root package, `extra-files` / `node-workspace` plugin for the `backend`, `frontend`, `board` and `e2e` package.json files) and `.release-please-manifest.json` keep all version numbers in sync. The first release is forced to `0.1.0` with `release-as`, removed afterwards.
 - `ci.yml` gets a `workflow_call` trigger so the release workflow reuses the exact same checks instead of duplicating them.
 - Permissions: `contents: write`, `pull-requests: write` with the default `GITHUB_TOKEN`; no extra secrets.
 - Alternative semantic-release (release on every merge) rejected: no human gate, releases for every `fix:`. Alternative manual tagging rejected: error-prone version sync and changelog.

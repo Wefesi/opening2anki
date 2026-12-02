@@ -2,7 +2,7 @@
 
 ## 1. Data model
 
-- [ ] 1.1 Add lifecycle columns to `CardMapping` and the `CardEvent` model with migration `0005_card_lifecycle` (backfill `created` events) and update `docs/db_schema.md`; verify the migration guard tests pass and an existing DB from change 9 upgrades with its cards kept
+- [ ] 1.1 Add lifecycle columns to `CardMapping` and the `CardEvent` model with its own generated migration (backfill `created` events) and update `docs/db_schema.md`; verify the migration guard checks pass and an existing DB from change 9 upgrades with its cards kept
 
 ## 2. Lifecycle logic
 
