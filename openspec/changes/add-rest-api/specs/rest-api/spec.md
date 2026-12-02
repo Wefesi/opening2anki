@@ -60,7 +60,11 @@ Every error response SHALL be JSON containing an error code, a human-readable me
 - **THEN** the response reports not reachable and 2 pending cards
 
 ### Requirement: Statistics
-The API SHALL provide an overview (games per outcome, card events by trigger, cards per status, theory exits by user and by opponent, mistakes by reference source, cards, pending cards, repeated mistakes, games with errors), statistics per opening (games, mistakes and mistake rate, for openings with a minimum number of games), a weekly series (games analysed, bad deviations, deviation rate per ISO week) and the most repeated mistakes.
+The API SHALL provide an overview (games per outcome, card events by trigger, cards per status, theory exits by user and by opponent, mistakes by reference source, cards, pending cards, repeated mistakes, games with errors), statistics per opening (games, mistakes and mistake rate, for openings with a minimum number of games), a weekly series (games analysed, bad deviations, deviation rate per ISO week in the local time zone of the computer) and the most repeated mistakes.
+
+#### Scenario: Week boundary in local time
+- **WHEN** a game was played on Sunday at 23:30 local time, which is Monday in UTC
+- **THEN** it is counted in the week of that Sunday
 
 #### Scenario: Weekly series
 - **WHEN** 4 games were analysed in one week, 1 of them a bad deviation

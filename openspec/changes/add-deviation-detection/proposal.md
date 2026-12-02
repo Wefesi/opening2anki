@@ -4,6 +4,8 @@
 
 This is the core rule of opening2anki: find the moment in the opening that is worth learning and turn it into exactly one card per game. The reference for "correct" is master theory where it exists and Stockfish where it does not. Clear mistakes are learned immediately; small inaccuracies only become cards when they turn out to be a habit, so the user learns recurring gaps without flooding Anki with noise. The same pass also notices when the user reaches the position of an existing card, so learned cards can be retired.
 
+Order: change 6 of 16. Depends on `add-opening-book`, `add-engine-analysis`. Pure analysis: no database writes and no Anki access.
+
 ## What Changes
 
 - Walk the user's moves up to the configured maximum opening ply (default 30 = 15 moves per side). Opponent moves are not judged.

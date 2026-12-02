@@ -16,5 +16,6 @@
 
 ## 3. Performance
 
-- [ ] 3.1 Implement `cached_search` on top of `engine_cache` (key fen+depth+moves_key, JSON value); verify tests: second identical search makes no engine call (also with a new analyzer instance), different depth or candidate set triggers a search
-- [ ] 3.2 Send `ucinewgame` only when the game changes (hash kept within a game); verify with a fake engine that the new-game signal is sent once per game
+- [ ] 3.1 Add the `EngineCache` model with migration `0003_engine_cache` and document it in `docs/db_schema.md`; verify the migration guard tests pass and a duplicate cache key is rejected
+- [ ] 3.2 Implement `cached_search` on top of `engine_cache` (key fen+depth+moves_key, JSON value); verify tests: second identical search makes no engine call (also with a new analyzer instance), different depth or candidate set triggers a search
+- [ ] 3.3 Send `ucinewgame` only when the game changes (hash kept within a game); verify with a fake engine that the new-game signal is sent once per game

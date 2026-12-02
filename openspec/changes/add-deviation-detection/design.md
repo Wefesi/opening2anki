@@ -2,7 +2,7 @@
 
 ## Context
 
-See proposal.md. Depends on `add-game-import-and-opening-book` (provider) and `add-engine-analysis` (combined search with cache). The detector stays pure: settings snapshot, provider, engine and two read-only lookups (`inaccuracy_count(fen, played_uci)`, `cards_at(fen)`) are injected; persistence and Anki actions happen in the pipeline.
+See proposal.md. Depends on `add-opening-book` (provider) and `add-engine-analysis` (combined search with cache). The detector stays pure: settings snapshot, provider, engine and two read-only lookups (`inaccuracy_count(fen, played_uci)`, `cards_at(fen)`) are injected; persistence and Anki actions happen in the pipeline.
 
 The rules were derived from a real game (Dutch Defence, user Black): 13...O-O (125 cp) is a clear mistake; 5...d6 (~40 cp at depth 22, only 1-26 cp at depths 10-18) is a recurring inaccuracy in that line and should become a card once it repeats.
 

@@ -4,6 +4,8 @@
 
 The dashboard needs a backend to talk to: listing analysed games, triggering syncs and imports, showing Anki status and statistics, and editing settings. A small, consistent REST API over the existing services keeps the UI thin.
 
+Order: change 12 of 16. Depends on `add-game-processing`, `add-platform-sync`, `add-card-lifecycle`.
+
 ## What Changes
 
 - FastAPI application bound to localhost with consistent JSON errors and CORS for the Vite dev server.

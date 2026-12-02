@@ -4,6 +4,8 @@
 
 Deciding whether leaving theory was a mistake requires an objective evaluation. A local Stockfish binary provides it, but needs a robust wrapper: finding the binary on Windows/macOS/Linux, consistent score perspective, mate handling and crash recovery, so the deviation detector can rely on plain numbers.
 
+Order: change 5 of 16. Depends on `add-persistence`, `add-opening-book` (position normalisation).
+
 ## What Changes
 
 - Locate and run a user-installed Stockfish (configured path or system PATH, including `stockfish.exe` on Windows) with a clear error if it is missing.
@@ -26,6 +28,6 @@ Deciding whether leaving theory was a mistake requires an objective evaluation. 
 ## Impact
 
 - Code: `backend/opening2anki/analysis/engine_analyzer.py`, `backend/tests/test_engine_analyzer.py`, pytest marker for Stockfish-dependent tests.
-- Data: reads/writes the `engine_cache` table (defined in `add-project-foundation`).
+- Data: new `engine_cache` table with its own migration; `docs/db_schema.md`.
 - External: Stockfish binary installed by the user (`STOCKFISH_PATH`, `ENGINE_THREADS`, `ENGINE_HASH_MB`).
 - CI: engine tests run on Ubuntu (Stockfish via apt), skipped elsewhere.

@@ -8,13 +8,15 @@ opening2anki is a self-hosted, single-user tool: it imports the user's chess gam
 
 It is shared as an open-source GitHub project: every user installs it locally and runs it against their own Anki (with AnkiConnect) and Stockfish. It is deliberately not a hosted or multi-user service.
 
-### Module map (target layout after `add-project-foundation`)
+### Module map (target layout)
 
-- `backend/opening2anki/config.py`, `db/` - settings, SQLModel models, session
+- `backend/opening2anki/config.py`, `db/` - settings, SQLModel models, session, migrations
+- `backend/opening2anki/positions.py` - position normalisation (cache keys, card identity)
 - `backend/opening2anki/importer/` - PGN import, opening classification
 - `backend/opening2anki/opening_book/` - `OpeningBookProvider` interface, Lichess Masters provider + cache
 - `backend/opening2anki/analysis/` - Stockfish wrapper (`engine_analyzer.py`), first-mistake detection (`deviation_detector.py`)
-- `backend/opening2anki/cards/` - card content, AnkiConnect client
+- `backend/opening2anki/cards/` - card content, AnkiConnect client, card lifecycle
+- `backend/opening2anki/pipeline.py` - processing run
 - `backend/opening2anki/sync/` - Lichess / Chess.com clients, sync service
 - `backend/opening2anki/api/`, `main.py`, `cli.py` - REST API, app, command line
 - `frontend/` - React dashboard
@@ -27,15 +29,22 @@ The full plan lives in OpenSpec: `openspec/changes/` (planned work) and `openspe
 
 Implement the changes strictly in this order; each builds on the previous ones:
 
-1. `add-project-foundation`
-2. `add-game-import-and-opening-book`
-3. `add-engine-analysis`
-4. `add-deviation-detection`
-5. `add-anki-card-pipeline` (milestone: usable via CLI)
-6. `add-platform-sync`
-7. `add-rest-api`
-8. `add-dashboard`
-9. `add-distribution`
+1. `setup-project-tooling` - rename, license, uv, ruff, CI
+2. `add-persistence` - settings, core SQLite schema, Alembic
+3. `add-game-import` - PGN import, opening names, eligibility
+4. `add-opening-book` - Lichess Masters provider + cache
+5. `add-engine-analysis` - Stockfish wrapper + evaluation cache
+6. `add-deviation-detection` - first mistake / habit rule (pure)
+7. `add-card-generation` - card content, images, note type
+8. `add-anki-integration` - AnkiConnect, pending cards
+9. `add-game-processing` - processing run + CLI (milestone: usable via CLI)
+10. `add-platform-sync` - Lichess / Chess.com sync
+11. `add-card-lifecycle` - mastery, learned/suspend, relapse, dismiss
+12. `add-rest-api`
+13. `add-dashboard-core` - frame, first start, overview, settings
+14. `add-dashboard-insights` - games, game detail, statistics
+15. `add-distribution` - single command, start files, docs
+16. `add-release-pipeline` - automated releases
 
 Per change:
 

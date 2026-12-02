@@ -4,6 +4,8 @@
 
 Importing PGN files by hand is tedious; the user's games live on Lichess and Chess.com. Fetching them on demand turns opening2anki into a one-click routine: press sync, get new cards.
 
+Order: change 10 of 16. Depends on `add-game-processing`.
+
 ## What Changes
 
 - Lichess client: download the user's rated standard rapid/classical games as PGN (with API token), incrementally since the last sync.

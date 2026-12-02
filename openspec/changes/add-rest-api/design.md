@@ -2,7 +2,7 @@
 
 ## Context
 
-See proposal.md. All business logic exists in services from phases 1-6; routers only validate, delegate and serialise.
+See proposal.md. All business logic exists in services from the earlier changes (processing, sync, card lifecycle); routers only validate, delegate and serialise.
 
 ## Goals / Non-Goals
 
@@ -44,6 +44,9 @@ All errors: `{"error": {"code": "<snake_case>", "message": "...", "details": {..
 | PUT | `/api/settings` | partial update, validation per configuration spec, 422 with field errors |
 
 Dismissed cards are counted as "no mistake" in all statistics endpoints.
+
+### Time zone
+Timestamps are stored in UTC. Weekly statistics group by ISO week in the local time zone of the computer running the backend (decided with the user), so a game on Sunday 23:30 local time counts for that week.
 
 ### Network exposure
 `opening2anki serve` runs uvicorn on `127.0.0.1:8000` (`--port` option). CORS allows only `http://localhost:5173` and `http://127.0.0.1:5173`.
