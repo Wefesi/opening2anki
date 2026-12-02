@@ -20,6 +20,7 @@ The repository contains only placeholders and a reference SQL schema; every late
 - Track whether a card is still pending upload to Anki.
 - **BREAKING** (reference schema only): drop the optional `repertoires` / `repertoire_entries` tables and the `repertoire_deviation` card type; personal repertoires are out of scope for v1.
 - Remove repertoire placeholders (`importer/repertoire_loader.py`, `RepertoireBrowser.tsx`, `RepertoireTree.tsx`) and the scheduler mention from the docs.
+- Manage the Python toolchain with **uv**: dependencies and dev tools in `pyproject.toml` (dependency groups), a committed `uv.lock`, and a pinned Python version in `.python-version`.
 - Add a GitHub Actions CI workflow running lint and tests on Windows and Ubuntu.
 
 ## Capabilities
@@ -35,5 +36,5 @@ The repository contains only placeholders and a reference SQL schema; every late
 ## Impact
 
 - Code: `backend/opening2anki/{config.py,db/models.py,db/session.py,db/schema.sql}`, `backend/pyproject.toml`, `backend/.env.example`, `backend/tests/test_db.py`, `backend/tests/test_config.py`.
-- Repo: `LICENSE`, `README.md`, `docs/db_schema.md`, `docs/project_overview.md`, `frontend/package.json`, `anki/note_type.json`, `.github/workflows/ci.yml`.
+- Repo: `backend/uv.lock`, `backend/.python-version`, `LICENSE`, `README.md`, `docs/db_schema.md`, `docs/project_overview.md`, `frontend/package.json`, `anki/note_type.json`, `.github/workflows/ci.yml`.
 - Dependencies: `sqlmodel`, `pydantic-settings`, `platformdirs`; dev: `pytest`, `ruff`.

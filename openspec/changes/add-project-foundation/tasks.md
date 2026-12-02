@@ -9,7 +9,7 @@
 
 ## 2. Packaging and dependencies
 
-- [ ] 2.1 Add runtime dependencies (`fastapi`, `sqlmodel`, `pydantic-settings`, `platformdirs`) and a `dev` extra (`pytest`, `ruff`) to `pyproject.toml`, configure ruff; verify `pip install -e "backend[dev]"` succeeds in a fresh virtualenv on Windows
+- [ ] 2.1 Set up uv in `backend/`: PEP 621 `pyproject.toml` with hatchling, runtime dependencies (`fastapi`, `sqlmodel`, `pydantic-settings`, `platformdirs`) via `uv add`, dependency group `dev` (`pytest`, `ruff`) via `uv add --dev`, `.python-version` (3.12), committed `uv.lock`; verify `uv sync --locked` and `uv run pytest` succeed from a fresh clone on Windows without a preinstalled Python
 - [ ] 2.2 Configure ruff (line length, import sorting) and run `ruff check` / `ruff format --check` cleanly on the existing code
 
 ## 3. Configuration
@@ -28,4 +28,4 @@
 
 ## 5. Continuous integration
 
-- [ ] 5.1 Add `.github/workflows/ci.yml` (push + pull_request to `main`; matrix windows-latest/ubuntu-latest x Python 3.11/3.13; install, ruff, pytest; Stockfish via apt on Ubuntu); verify a pushed branch shows green runs on both OSes
+- [ ] 5.1 Add `.github/workflows/ci.yml` (push + pull_request to `main`; matrix windows-latest/ubuntu-latest x Python 3.11/3.13; `astral-sh/setup-uv`, `uv sync --locked`, `uv run ruff`, `uv run pytest`; Stockfish via apt on Ubuntu); verify a pushed branch shows green runs on both OSes

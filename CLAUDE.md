@@ -50,11 +50,12 @@ Never work on two changes in one branch. Do not push directly to `main` except f
 ## Commands
 
 ```bash
-# Backend (from repo root)
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e "backend[dev]"
-ruff check backend && ruff format --check backend
-pytest backend
+# Backend (Python toolchain: uv; run from backend/)
+cd backend
+uv sync                       # installs Python if needed, project + dev group, from uv.lock
+uv run ruff check . && uv run ruff format --check .
+uv run pytest
+uv add <pkg> / uv add --dev <pkg>   # add dependencies; commit pyproject.toml + uv.lock
 
 # Frontend (from phase 8 on)
 cd frontend && npm ci && npm run lint && npm run typecheck && npm run build
@@ -65,10 +66,11 @@ openspec list
 openspec validate --all --strict
 ```
 
-Before every commit: `ruff check`, `ruff format --check` and `pytest` must pass; `openspec validate --all --strict` must pass when OpenSpec files changed.
+Before every commit: `uv run ruff check`, `uv run ruff format --check` and `uv run pytest` must pass; `openspec validate --all --strict` must pass when OpenSpec files changed.
 
 ## Conventions
 
+- **Python tooling**: uv only (no pip/venv instructions); `uv.lock` is committed and CI runs `uv sync --locked`.
 - **Language**: code, comments, docs, OpenSpec artifacts and UI texts in English.
 - **Commits**: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`); `feat!:` or `BREAKING CHANGE:` for breaking changes.
 - **Windows first**: the main user develops on Windows. Use `pathlib`, no shell-specific scripts in the app, read files as UTF-8 (PGN: cp1252 fallback), find `stockfish.exe` via PATH. CI runs on Windows and Ubuntu.

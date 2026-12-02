@@ -17,7 +17,15 @@ See proposal.md for motivation. The backend is a FastAPI skeleton with an empty 
 ## Decisions
 
 ### Package layout: rename `backend/app` to `backend/opening2anki`
-A generic top-level package named `app` collides easily once installed with pip. The package is renamed and the console entry point `opening2anki` points into it. Alternative (keep `app`, rename only the distribution) rejected: inconsistent with "opening2anki everywhere".
+A generic top-level package named `app` collides easily once installed into an environment. The package is renamed and the console entry point `opening2anki` points into it. Alternative (keep `app`, rename only the distribution) rejected: inconsistent with "opening2anki everywhere".
+
+### Python toolchain: uv
+- `backend/pyproject.toml` is a standard PEP 621 project (build backend `hatchling`), so it stays installable with plain pip as well.
+- Dev tools in a PEP 735 dependency group `dev` (`pytest`, `ruff`, later `responses`, `httpx`); `uv sync` installs project + dev group into `backend/.venv`.
+- `backend/uv.lock` is committed for reproducible installs; CI uses `uv sync --locked` so an outdated lockfile fails.
+- `backend/.python-version` pins the development Python (3.12); `requires-python = ">=3.11"`. uv downloads that Python automatically if it is missing, so neither the developer nor end users install Python manually.
+- Commands run through `uv run` (`uv run pytest`, `uv run ruff check`, `uv run opening2anki ...`), no manual venv activation.
+- Alternative pip + venv rejected: manual Python install and activation steps, no lockfile.
 
 ### Two-tier configuration
 - **Bootstrap settings** (`pydantic-settings`, read from environment and `backend/.env`): `DATABASE_URL`, `STOCKFISH_PATH`, `ENGINE_THREADS`, `ENGINE_HASH_MB`, `ANKICONNECT_URL`, `LICHESS_API_TOKEN`. Changing them requires a restart. They are never written by the app.
@@ -43,7 +51,7 @@ Engine created from `DATABASE_URL`; a `connect` listener sets `PRAGMA foreign_ke
 `schema.sql` is maintained by hand and checked by a test that compares table and column names against `SQLModel.metadata`, so drift fails CI.
 
 ### CI
-GitHub Actions matrix `windows-latest` + `ubuntu-latest`, Python 3.11 and 3.13: `pip install -e backend[dev]`, `ruff check`, `ruff format --check`, `pytest`. Ubuntu installs Stockfish via apt so engine tests run there; on Windows they are skipped by the Stockfish-missing marker introduced in the engine phase. macOS is left out to keep CI fast; added later if needed.
+GitHub Actions matrix `windows-latest` + `ubuntu-latest`, Python 3.11 and 3.13: `astral-sh/setup-uv` (with cache), `uv sync --locked --python <matrix version>`, `uv run ruff check`, `uv run ruff format --check`, `uv run pytest`. Ubuntu installs Stockfish via apt so engine tests run there; on Windows they are skipped by the Stockfish-missing marker introduced in the engine phase. macOS is left out to keep CI fast; added later if needed.
 
 ## Risks / Trade-offs
 

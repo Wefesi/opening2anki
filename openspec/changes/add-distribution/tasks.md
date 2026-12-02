@@ -4,9 +4,9 @@
 
 - [ ] 1.1 Add `scripts/build_frontend.py` (npm ci + build, copy to `backend/opening2anki/static/`, cross-platform) and git-ignore the static folder; verify it runs on Windows and Linux
 - [ ] 1.2 Mount static files with SPA fallback and the "not built" page in `create_app()`; verify TestClient tests for `/`, a deep link, `/api/health` and the not-built case
-- [ ] 1.3 Include the static folder as package data in `pyproject.toml`; verify a non-editable install serves the dashboard
+- [ ] 1.3 Include the static folder as package data in `pyproject.toml`; verify a wheel built with `uv build` and installed into a fresh environment serves the dashboard
 - [ ] 1.4 Extend `opening2anki serve`: open the browser after the health check, `--no-browser`, detect a running instance on a busy port (open browser, exit 0) vs. foreign program (exit 1); verify CLI tests with a patched `webbrowser` and a dummy socket
-- [ ] 1.5 Add `start-opening2anki.bat`, `start-opening2anki.command`, `start-opening2anki.sh` (activate `.venv`, run serve, helpful message + pause when `.venv` is missing; executable bits in git); verify by double-clicking on Windows and running the scripts on Linux/macOS
+- [ ] 1.5 Add `start-opening2anki.bat`, `start-opening2anki.command`, `start-opening2anki.sh` (run `uv run --project backend opening2anki serve`, helpful message with the uv install command + pause when uv is missing; executable bits in git); verify by double-clicking on Windows and running the scripts on Linux/macOS
 
 ## 2. Documentation
 

@@ -2,7 +2,7 @@
 
 ## Context
 
-See proposal.md. Backend (FastAPI) and frontend (Vite build output) exist; users have Python 3.11+ and may not know Node.
+See proposal.md. Backend (FastAPI) and frontend (Vite build output) exist; the Python toolchain is uv (see `add-project-foundation`). Users may have neither Python nor Node.
 
 ## Goals / Non-Goals
 
@@ -20,19 +20,19 @@ See proposal.md. Backend (FastAPI) and frontend (Vite build output) exist; users
 
 ### Installation path
 ```
+install uv (one line, e.g. Windows: powershell -c "irm https://astral.sh/uv/install.ps1 | iex")
 git clone ... && cd opening2anki
-python -m venv .venv && .venv\Scripts\activate      (Windows)
-pip install -e backend
-python scripts/build_frontend.py                  (needs Node 20+)
+uv sync --project backend --no-dev            (downloads Python if needed)
+uv run --project backend python scripts/build_frontend.py   (needs Node 20+, or use the release zip)
 copy backend\.env.example backend\.env  -> set STOCKFISH_PATH, LICHESS_API_TOKEN
-opening2anki serve  -> http://127.0.0.1:8000
+double-click start-opening2anki.bat   (or: uv run --project backend opening2anki serve)
 ```
 Prebuilt frontend assets attached to the GitHub release (zip) are an alternative for users without Node; documented as optional.
 
 ### Start files and browser
 - `opening2anki serve` waits until `/api/health` answers, then opens `http://127.0.0.1:<port>` with Python's `webbrowser` module. `--no-browser` disables this (used by CI and tests).
 - If the port is busy, `serve` probes `/api/health`: an answering opening2anki instance -> open the browser and exit 0 (so a second double-click just shows the dashboard); anything else -> error, exit 1.
-- Start files in the repo root activate `.venv` (created by the documented install steps) and run `opening2anki serve`. The console window stays open and shows the log; closing it (or Ctrl+C) stops the app. Missing `.venv` -> the start file prints which install step is missing and waits for a key press instead of flashing closed.
+- Start files in the repo root run `uv run --project backend opening2anki serve` (no venv activation; uv syncs the environment if dependencies changed after a `git pull`). The console window stays open and shows the log; closing it (or Ctrl+C) stops the app. `uv` not found -> the start file prints the uv install command and waits for a key press instead of flashing closed.
   - Windows `start-opening2anki.bat` (double-click in Explorer; README shows how to pin a desktop shortcut).
   - macOS `start-opening2anki.command` (executable bit set in git).
   - Linux `start-opening2anki.sh` (executable bit set in git).
@@ -58,7 +58,7 @@ merge to main
                                        |
                                        v
                           [publish assets]
-                          python -m build (wheel + sdist, with built dashboard)
+                          uv build (wheel + sdist, with built dashboard)
                           dashboard zip (frontend/dist)
                           upload to the GitHub Release
 ```
