@@ -26,16 +26,18 @@ All errors: `{"error": {"code": "<snake_case>", "message": "...", "details": {..
 |---|---|---|
 | GET | `/api/health` | `{status:"ok"}` |
 | GET | `/api/games` | `page`, `page_size` (<=100), `color`, `time_control`, `outcome` (`bad_deviation`/`no_mistake`/`no_user_moves`), `theory_exit_by`, `reference_source`, `has_card`; newest first |
-| GET | `/api/games/{id}` | metadata, SAN move list, outcome, theory exit (ply, by), mistake (ply, moves, loss, evals, reference source, master stats), card (state, repeat count) |
+| GET | `/api/games/{id}` | metadata, SAN move list, outcome, theory exit (ply, by), card event (ply, trigger, moves, loss, evals from the user's view, reference source, also-fine, master stats), inaccuracies (ply, moves, loss), card (status, pending/in Anki, streak x/3, relapses, repeat count) |
 | POST | `/api/games/import-pgn` | multipart `file`, optional `color`; runs import + processing synchronously in a worker thread (files are small) and returns both summaries; 409 if a run is active |
 | POST | `/api/sync` | starts `sync_all()` in a background thread, 202; 409 if running |
 | GET | `/api/sync/status` | `running`, `started_at`, `progress` (phase, games done/total, current game), `last_summary` (in memory) |
 | GET | `/api/anki/status` | `reachable`, `version`, `pending_cards`, `due_cards` (findCards `deck:"<deck>" is:due`) |
 | POST | `/api/anki/push-pending` | push summary; 503 if unreachable |
-| GET | `/api/stats/overview` | games by outcome, theory exits by user/opponent, mistakes by reference source, total cards, pending, repeated mistakes, games with error |
+| GET | `/api/stats/overview` | games by outcome, card events by trigger, theory exits by user/opponent, mistakes by reference source, cards active/learned/dismissed, total cards, pending, repeated mistakes, games with error |
 | GET | `/api/stats/by-opening` | per opening (normalised name + ECO): games, mistakes, mistake rate; `min_games` filter (default 3); sorted by mistake rate |
 | GET | `/api/stats/weekly` | per ISO week: games analysed, bad deviations, rate |
 | GET | `/api/stats/repeated` | cards ordered by number of linked games (> 1), top 20 |
+| GET | `/api/cards` | `status` (`active`/`learned`/`dismissed`), `trigger`; paginated; per card: position, correct move, trigger, status, streak, relapses, repeat count, created/learned dates |
+| GET | `/api/stats/mastery` | cards per status, learned per week (cumulative series), average days and games until learned, relapses, inaccuracies recorded, habits detected |
 | POST | `/api/cards/{id}/dismiss` | mark as false positive; response says whether a note already exists in Anki (user must delete/suspend it there) |
 | POST | `/api/cards/{id}/restore` | undo dismiss; a never-pushed card becomes pending again |
 | GET | `/api/settings` | user settings + read-only `lichess_token_configured`, `stockfish_found`, `ankiconnect_url`, `database_path` |

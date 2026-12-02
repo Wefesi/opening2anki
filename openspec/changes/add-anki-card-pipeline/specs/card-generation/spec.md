@@ -50,11 +50,18 @@ The back side SHALL state whether the correct move comes from master theory or f
 - **THEN** it states that there is no master theory in this position and contains no master move statistics
 
 ### Requirement: Also-fine moves on the back side
-The back side SHALL list the other evaluated moves whose loss relative to the correct move is below the threshold, each with its loss, so the user can grade an alternative answer themselves. When there are none, the list SHALL be omitted.
+The back side SHALL list the other evaluated moves whose loss relative to the correct move is below the inaccuracy threshold, each with its loss, so the user can grade an alternative answer themselves. When there are none, the list SHALL be omitted.
 
 #### Scenario: Alternative answer
 - **WHEN** a card's correct move is `Nf3` and `c4` loses only 5 centipawns against it
 - **THEN** the back side shows "Also fine" with `c4` and its loss
+
+### Requirement: Evaluations from the user's perspective
+All evaluations on a card SHALL be shown from the user's perspective, so that a positive value is good for the user regardless of colour.
+
+#### Scenario: User plays Black
+- **WHEN** the correct move gives Black an advantage of about one pawn and the user plays Black
+- **THEN** the card shows a positive evaluation such as `+0.99` for the correct move
 
 ### Requirement: Cross-client images
 Board images SHALL be stored as separate image files in Anki's media collection with names derived from the card identity, so that they display on Anki Desktop, AnkiDroid and AnkiMobile.
@@ -64,9 +71,9 @@ Board images SHALL be stored as separate image files in Anki's media collection 
 - **THEN** two image files whose names contain part of the card identity exist in the media collection
 
 ### Requirement: Tags
-Each card SHALL carry the tags `opening2anki`, the user's colour, the opening name, the time-control category of the game that produced it, and the reference source (`book` or `engine`).
+Each card SHALL carry the tags `opening2anki`, the user's colour, the opening name, the time-control category of the game that produced it, the reference source (`book` or `engine`) and the trigger (`mistake` or `habit`).
 
 #### Scenario: Rapid game as White
 - **GIVEN** a card is created from a rapid game in the Italian Game where the user played White
 - **WHEN** the correct move comes from master theory
-- **THEN** the note has the tags `opening2anki`, `o2a::color::white`, `o2a::opening::Italian_Game`, `o2a::tc::rapid` and `o2a::source::book`
+- **THEN** the note has the tags `opening2anki`, `o2a::color::white`, `o2a::opening::Italian_Game`, `o2a::tc::rapid`, `o2a::source::book` and `o2a::trigger::mistake`

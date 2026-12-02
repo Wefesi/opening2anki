@@ -29,19 +29,30 @@ SAN from python-chess with `+` and `#` stripped; captures (`x`), disambiguation 
 `sha256(normalised_fen + correct_uci + "opening_deviation")`. Normalised FEN = without move counters (same as cache key).
 
 ### Tags
-`opening2anki`, `o2a::color::white|black`, `o2a::opening::<Opening_Name_With_Underscores>`, `o2a::tc::rapid|classical|...`, `o2a::source::book|engine`. Tags reflect the first game that produced the card; they are not updated for repeats.
+`opening2anki`, `o2a::color::white|black`, `o2a::opening::<Opening_Name_With_Underscores>`, `o2a::tc::rapid|classical|...`, `o2a::source::book|engine`, `o2a::trigger::mistake|habit`. Tags reflect the first game that produced the card; they are not updated for repeats.
 
 ### Pipeline (`process_unprocessed`)
 1. Snapshot settings; open one `EngineAnalyzer`; build provider.
-2. For each unprocessed game (oldest first): detect -> if `bad_deviation`: compute hash, look up `card_mapping`; create row (pending, with `reference_source` and `also_fine_json`) if absent; if the existing card is dismissed, only link the game (no new card); set `games.card_mapping_id`. Store outcome, theory exit ply/by, mistake ply, `processed_at`; clear `last_error`. On error: store `last_error`, leave unprocessed, continue.
-3. Push pending cards (if Anki reachable).
+2. For each unprocessed game (oldest first, so habits and streaks follow the real game order), inside one DB transaction per game:
+   a. detect (lookups: habit count from `inaccuracies`, `cards_at` from non-dismissed cards);
+   b. store inaccuracies;
+   c. card event: compute hash; create the card (pending, `status=active`, trigger, reference source, also-fine) if absent, else link (event `repeated`); set `games.card_mapping_id`;
+   d. card visits (incl. the event itself if it is at a card position): move == card move or in its also-fine list -> `correct`, streak + 1, at `mastery_streak` -> `learned`; any other move -> `wrong`, streak = 0, and if the card was `learned` -> `relapsed`, status `active`, relapse_count + 1;
+   e. store outcome, theory exit, event ply/trigger, `processed_at`; clear `last_error`. On error: roll back, store `last_error`, leave unprocessed, continue.
+3. Sync with Anki (if reachable): push pending, then reconcile suspension.
 4. Return a `RunSummary`.
 
 Progress: the run exposes an in-memory `RunProgress` (phase `fetching` | `analysing` | `pushing`, games done/total, current game id, user moves judged in the current game) updated through the detector's `on_progress` callback. CLI prints a progress line; the API reads the same object.
 A process-wide lock prevents concurrent runs (CLI and API share the same function; the API phase adds a cross-process file lock if needed).
 
 ### Push pending
-`ping` -> `ensure_deck` -> `ensure_note_type` -> for each pending, not dismissed card: `storeMediaFile` x2 -> `addNote` (`allowDuplicate: false`, deck, tags). On Anki's "duplicate" error: `findNotes "CardId:<hash>"` and store that id. Other errors: keep pending, record error, continue.
+`ping` -> `ensure_deck` -> `ensure_note_type` -> for each pending card with `status=active`: `storeMediaFile` x2 -> `addNote` (`allowDuplicate: false`, deck, tags). On Anki's "duplicate" error: `findNotes "CardId:<hash>"` and store that id. Other errors: keep pending, record error, continue.
+
+### Suspension reconcile
+After pushing: cards with `status=learned` and `anki_suspended=false` -> `findCards "CardId:<hash>"` -> `suspend`; cards with `status=active` and `anki_suspended=true` -> `unsuspend`. Success updates `anki_suspended` and logs `suspended` / `unsuspended`. A learned card that was never pushed is simply not pushed. If Anki is unreachable, the reconcile runs next time; the desired state lives in `status`. Suspension does not touch review history or intervals.
+
+### Evaluation display
+All evaluations on cards are shown from the user's perspective (+ = good for the user), formatted as pawns with two decimals (`+0.99`), mate as `M3` / `-M3`.
 
 ### CLI
 `argparse` with subcommands; console script `opening2anki = opening2anki.cli:main`. Exit codes: 0 ok, 1 fatal (e.g. Stockfish missing, DB unusable), 2 completed with per-game or per-card failures.

@@ -28,6 +28,9 @@ All scores are returned from the perspective of the side to move in the analysed
 ### Candidate ranking
 `rank_moves(board, depth, candidates)` uses `analyse(..., multipv=len(candidates), root_moves=candidates)` and returns candidates ordered by score, each with its score from the mover's view.
 
+### Combined search
+`evaluate_with_played(board, depth, candidates|None, played)` returns reference, alternatives and played move from ONE search: with candidates (book mode) `root_moves = candidates + played`; without (engine mode) an unrestricted multipv-5 search, and if `played` is missing from it, a second search with `root_moves = top5 + played` whose results replace the first entirely. Separate searches for reference and played move are not used: in the example game they reported 5...d6 at -43 in its own search while the multipv search ranked it below -48.
+
 ### Centipawn loss
 `centipawn_loss(reference_score, played_score) = max(0, reference_score - played_score)`, both from the mover's view at the same depth. The played move's score comes from the same `root_moves` search as the reference where possible (one engine call with reference candidates + played move), avoiding inconsistencies between separate searches. Which move is the reference is decided by the deviation detector (see that change).
 

@@ -12,7 +12,7 @@
 ## 2. Move comparison
 
 - [ ] 2.1 Implement `top_moves(board, depth, n)` (unrestricted multipv) and `rank_moves(board, depth, candidates)` via `root_moves` multipv; verify `top_moves` returns n ordered distinct moves, and verify `e4` ranks above `a3` from the start position
-- [ ] 2.2 Implement `centipawn_loss` and a combined evaluation of reference candidates plus the played move in one search; verify tests: equal move -> 0, better move -> 0, hanging knight -> >= 200, boundary exactly at 50
+- [ ] 2.2 Implement `centipawn_loss` and `evaluate_with_played` (one search incl. the played move; re-search with `root_moves = top5 + played` when it is missing); verify a test that all scores come from a single `analyse` call result, and verify tests: equal move -> 0, better move -> 0, hanging knight -> >= 200, boundary exactly at 50
 
 ## 3. Performance
 

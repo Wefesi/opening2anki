@@ -49,6 +49,13 @@ The system SHALL rank a given set of legal candidate moves in a position by thei
 - **WHEN** the candidates `e4` and `a3` are ranked in the starting position
 - **THEN** `e4` is ranked above `a3`
 
+### Requirement: Comparable move scores
+When the system evaluates a played move together with candidate moves, all returned scores SHALL come from one engine search that includes the played move.
+
+#### Scenario: Played move not among the best moves
+- **WHEN** the best five moves of a position are requested together with a played move that is not among them
+- **THEN** the result contains scores for the five moves and the played move, all from the same search
+
 ### Requirement: Centipawn loss of a move
 The system SHALL compute the centipawn loss of a played move relative to a reference move as the reference move's evaluation minus the played move's evaluation, both from the mover's perspective at the same depth, and never less than zero.
 

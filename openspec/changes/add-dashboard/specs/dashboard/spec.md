@@ -35,7 +35,7 @@ The Overview page SHALL show the number of pending cards and offer a button to p
 - **THEN** a message states that Anki is not reachable and the pending count is unchanged
 
 ### Requirement: Overview key figures
-The Overview page SHALL show the number of analysed games per outcome, how often the user and the opponent left theory first, mistakes against master theory and against Stockfish, total cards, repeated mistakes and games with analysis errors.
+The Overview page SHALL show the number of learned cards, the number of analysed games per outcome, how often the user and the opponent left theory first, mistakes against master theory and against Stockfish, total cards, repeated mistakes and games with analysis errors.
 
 #### Scenario: Fresh installation
 - **WHEN** no game has been imported yet
@@ -73,6 +73,13 @@ For a game with a mistake the detail view SHALL show whether the correct move co
 - **WHEN** the user opens a game whose engine-mode mistake also occurred in 2 other games
 - **THEN** the view shows that the answer comes from Stockfish, the loss and evaluations, no master statistics, a repeat count of 3 and the link to the game
 
+### Requirement: Inaccuracies and card progress in the game view
+The game detail view SHALL mark recorded inaccuracies in the move list with their loss, state whether the card was created from a mistake or a habit, and show the linked card's status and mastery progress.
+
+#### Scenario: Habit card in progress
+- **WHEN** the user opens a game whose card event is the habit 5...d6 and the card has been played correctly once since
+- **THEN** 5...d6 is marked as habit, earlier inaccuracies are marked with their loss, and the card shows "1/3 correct"
+
 ### Requirement: Dismiss mistake
 The game detail view SHALL offer a "Dismiss mistake" button for a game with a mistake and a "Restore" button for a dismissed one. After dismissing a card that is already in Anki the view SHALL tell the user to delete or suspend the note in Anki.
 
@@ -90,6 +97,13 @@ The Statistics page SHALL show a chart of the mistake rate per opening (openings
 #### Scenario: Repeated mistakes list
 - **WHEN** a mistake occurred in 3 games
 - **THEN** it appears in the repeated mistakes list with count 3
+
+### Requirement: Learned from cards
+The Statistics page SHALL show how many cards were learned (as a number and as a cumulative chart over time), how many are active and dismissed, the average time until a card is learned, the number of relapses, and a list of active cards with their mastery progress.
+
+#### Scenario: Learning progress
+- **WHEN** 4 of 12 cards are learned
+- **THEN** the page shows 4 learned cards, the chart rises to 4, and the active cards list shows each card's streak such as "2/3"
 
 ### Requirement: Settings page
 The Settings page SHALL allow editing all user settings, SHALL show validation errors next to the affected fields without saving, SHALL confirm a successful save, SHALL state that changes only affect future analyses, and SHALL show read-only whether a Lichess token is configured, whether Stockfish was found, and where the database is stored.

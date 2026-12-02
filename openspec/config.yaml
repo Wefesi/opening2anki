@@ -3,8 +3,8 @@ schema: spec-driven
 context: |
   Write all OpenSpec artifacts in English (consistent with the repo docs).
   Self-hosted, single-user tool: no auth, no separate DB server; SQLite via SQLModel only.
-  Anki owns all scheduling: AnkiConnect calls must never reset or alter review state.
-  At most one card per game: the user's first mistake within the opening window (max ply), judged against master theory or, where no theory exists, Stockfish; no cards after the window.
+  Anki owns all scheduling: AnkiConnect may only add notes, add missing note-type fields and suspend/unsuspend cards for mastery; never alter intervals or review history.
+  At most one card per game: the first card event within the opening window (max ply) - a mistake, or an inaccuracy repeated in the same position (habit) - judged against master theory or, where no theory exists, Stockfish; no cards after the window.
   Opening theory lookups go through the OpeningBookProvider interface; the only source is the Lichess Masters DB (no personal repertoire).
   Schema = SQLModel classes only (no schema.sql); every model change needs an Alembic migration and an updated docs/db_schema.md.
 

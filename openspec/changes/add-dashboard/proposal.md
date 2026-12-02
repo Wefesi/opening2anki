@@ -11,6 +11,7 @@ The command line works, but checking progress, browsing mistakes and tuning sett
 - Games: filterable paginated list, PGN upload with colour selection, game detail with board at the deviation, move list, correct vs played move, master statistics, repeat count.
 - Statistics: mistake rate per opening, weekly mistake rate, most repeated mistakes (Recharts).
 - "Dismiss mistake" / "Restore" in the game detail view.
+- Inaccuracies marked in the game view; card status and mastery progress (e.g. "2/3 correct") shown per card; "Learned from cards" statistics.
 - Settings: form for user settings with validation feedback and read-only environment status.
 - CI builds and type-checks the frontend.
 

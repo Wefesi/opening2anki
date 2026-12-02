@@ -10,9 +10,11 @@ Detected deviations only help once they become reviewable flashcards in Anki. Th
 - Stable card identity (hash of position, correct move and card type) so the same mistake never creates a second card.
 - Board images stored as SVG media files in Anki (works on Desktop, AnkiDroid, AnkiMobile).
 - One deck with tags for colour, opening and time control.
-- AnkiConnect integration that only adds notes: never changes scheduling, never updates existing notes, never re-creates notes deleted in Anki.
+- AnkiConnect integration that adds notes and otherwise only suspends/unsuspends opening2anki cards for mastery: never changes scheduling or review history, never edits or deletes notes, never re-creates notes deleted in Anki.
+- Mastery tracking: every visit to a card's position in a new game counts as correct (card move or also-fine move) or wrong; 3 correct games in a row (configurable) mark the card as learned and suspend it in Anki; a wrong move on a learned card is a relapse that reactivates and unsuspends it.
+- Cards from habits (repeated inaccuracies) get the tag `o2a::trigger::habit`; evaluations on cards are shown from the user's perspective.
 - Pending cards when Anki is not reachable, pushed automatically on the next run or on demand; dismissed cards are never pushed or re-created.
-- A processing run that analyses all unprocessed games, links repeated mistakes to the existing card, records outcomes, theory exit and mistake ply, and reports live progress.
+- A processing run that analyses all unprocessed games, stores inaccuracies, creates or links cards for card events, updates mastery streaks, records outcomes, theory exit and event ply, and reports live progress.
 - A command line: `opening2anki import-pgn`, `opening2anki process`, `opening2anki push-pending`.
 
 ## Capabilities

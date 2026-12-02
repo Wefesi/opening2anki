@@ -28,7 +28,7 @@ Every error response SHALL be JSON containing an error code, a human-readable me
 - **THEN** at most 10 games are returned, all with outcome `bad_deviation`, together with the total count
 
 ### Requirement: Game detail
-`GET /api/games/{id}` SHALL return the game metadata, the move list, the outcome, the theory exit (ply and side), the mistake details when present (including the reference source), and the linked card with its state (pending or in Anki) and the number of games sharing it.
+`GET /api/games/{id}` SHALL return the game metadata, the move list, the outcome, the theory exit, the card event details when present (including trigger and reference source), the recorded inaccuracies, and the linked card with its status, Anki state, mastery streak and the number of games sharing it.
 
 #### Scenario: Repeated mistake detail
 - **WHEN** the detail of a game linked to a card shared by 3 games is requested
@@ -60,11 +60,25 @@ Every error response SHALL be JSON containing an error code, a human-readable me
 - **THEN** the response reports not reachable and 2 pending cards
 
 ### Requirement: Statistics
-The API SHALL provide an overview (games per outcome, theory exits by user and by opponent, mistakes by reference source, cards, pending cards, repeated mistakes, games with errors), statistics per opening (games, mistakes and mistake rate, for openings with a minimum number of games), a weekly series (games analysed, bad deviations, deviation rate per ISO week) and the most repeated mistakes.
+The API SHALL provide an overview (games per outcome, card events by trigger, cards per status, theory exits by user and by opponent, mistakes by reference source, cards, pending cards, repeated mistakes, games with errors), statistics per opening (games, mistakes and mistake rate, for openings with a minimum number of games), a weekly series (games analysed, bad deviations, deviation rate per ISO week) and the most repeated mistakes.
 
 #### Scenario: Weekly series
 - **WHEN** 4 games were analysed in one week, 1 of them a bad deviation
 - **THEN** the weekly statistics for that week show 4 games, 1 bad deviation and a rate of 0.25
+
+### Requirement: Card list
+`GET /api/cards` SHALL list cards filtered by status and trigger, each with its correct move, trigger, status, mastery streak, relapse count, number of linked games and creation and learned dates.
+
+#### Scenario: Cards in progress
+- **WHEN** `GET /api/cards?status=active` is requested and one active card has a streak of 2 of 3
+- **THEN** that card is listed with streak 2 and the required streak 3
+
+### Requirement: Mastery statistics
+`GET /api/stats/mastery` SHALL return the number of cards per status, a weekly series of cards learned (cumulative), the average days and games from creation to learned, the number of relapses, and the numbers of inaccuracies recorded and habits detected.
+
+#### Scenario: Learned from cards
+- **WHEN** 12 cards exist of which 4 were learned and 1 relapsed once
+- **THEN** the response reports 4 learned cards and 1 relapse
 
 ### Requirement: Mistake rate per opening
 `GET /api/stats/by-opening` SHALL return per normalised opening the number of games, mistakes and the mistake rate, SHALL omit openings with fewer games than a minimum (default 3), and SHALL sort by mistake rate, highest first.

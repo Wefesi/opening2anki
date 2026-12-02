@@ -18,7 +18,8 @@ The repository contains only placeholders and a reference SQL schema; every late
 - Store the ECO code next to the normalised opening name of each game.
 - Allow a mistake (card) to be dismissed as a false positive and restored again.
 - Store the database by default in the per-user application data folder instead of the working directory.
-- Default deviation threshold 50 centipawns (about Lichess' inaccuracy level) with a deep-check minimum of 30.
+- Two thresholds: mistakes from 50 cp, inaccuracies from 30 cp; staged engine depths 12 / 18 / 22; habit repeat count 2; mastery streak 3.
+- Store recorded inaccuracies (for the habit rule), the trigger of each card (mistake or habit), the card lifecycle (active, learned, dismissed) with mastery streak, relapses and Anki suspension state, and an event log per card for statistics.
 - Track whether a card is still pending upload to Anki.
 - **BREAKING** (reference schema only): drop the optional `repertoires` / `repertoire_entries` tables and the `repertoire_deviation` card type; personal repertoires are out of scope for v1.
 - Remove repertoire placeholders (`importer/repertoire_loader.py`, `RepertoireBrowser.tsx`, `RepertoireTree.tsx`) and the scheduler mention from the docs.

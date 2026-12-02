@@ -10,7 +10,7 @@ This is the core rule of opening2anki: find the moment in the opening that is wo
 - Per user move, choose **book mode** (position has book moves with >= minimum master games) or **engine mode** (otherwise). Book moves are accepted without engine work.
 - Classify every other user move by its loss against the reference move: **fine** (< inaccuracy threshold, default 30 cp), **inaccuracy** (30-49 cp), **mistake** (>= mistake threshold, default 50 cp); absolute evaluation is ignored.
 - A **mistake** is a card event. An **inaccuracy** is recorded; when the same inaccuracy (same position, same move) occurs for the 2nd time (configurable), it is a card event (**habit**). The first card event ends the search for that game.
-- Three-stage evaluation for speed and reliability: quick check (depth 12), normal (depth 18), verification (depth 22) only for results close to a threshold. All candidate moves and the played move are evaluated in **one** engine search.
+- Three-stage evaluation: quick check (depth 12) clears obviously fine moves, depth 18 confirms clear mistakes, and every remaining case is decided at depth 22, because small losses fluctuate strongly with depth (measured: 5...d6 = 3 cp at depth 18, 50 cp at depth 22). All candidate moves and the played move are evaluated in **one** engine search.
 - Report visits to positions that already have a card (with the move played), across the whole opening window, for mastery tracking.
 - Record theory exit (ply, user/opponent), inaccuracies, the card event (ply, trigger, reference source, also-fine moves).
 

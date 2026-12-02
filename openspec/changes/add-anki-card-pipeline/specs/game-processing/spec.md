@@ -14,7 +14,7 @@ A processing run SHALL analyse every unprocessed game, oldest first, using the u
 - **THEN** both are processed and each has an outcome
 
 ### Requirement: Card creation and repeated mistakes
-For a `bad_deviation` the run SHALL create a new pending card if no card with the same identity exists; otherwise it SHALL link the game to the existing card without changing that card.
+For a card event (trigger `mistake` or `habit`) the run SHALL create a new pending, active card if no card with the same identity exists; otherwise it SHALL link the game to the existing card and log a repeat, without creating a card.
 
 #### Scenario: Repeated dismissed mistake
 - **WHEN** a game produces a card identity that exists and is dismissed
@@ -23,6 +23,35 @@ For a `bad_deviation` the run SHALL create a new pending card if no card with th
 #### Scenario: Repeated mistake
 - **WHEN** a game produces a card identity that already exists
 - **THEN** no new card is created, the game is linked to the existing card, and the card's repeat count increases by one
+
+### Requirement: Inaccuracies are stored
+The run SHALL store the inaccuracies reported for each game, so that later games can detect habits, in the order the games were played.
+
+#### Scenario: Habit across two runs
+- **WHEN** 5...d6 was stored as inaccuracy in a game processed yesterday and today's game repeats it in the same position
+- **THEN** today's game produces a card with trigger `habit`
+
+### Requirement: Mastery tracking
+For each visit to the position of an active or learned card, the run SHALL count the visit as correct when the played move is the card's move or one of its also-fine moves, and as wrong otherwise. A correct visit SHALL increase the card's mastery streak; reaching the configured mastery streak (default 3) SHALL mark the card as learned. A wrong visit SHALL reset the streak to zero.
+
+#### Scenario: Third correct game
+- **WHEN** a card's streak is 2 and the user plays the card's move in its position again
+- **THEN** the card is marked as learned
+
+#### Scenario: Also-fine move counts
+- **WHEN** the user plays a move from the card's also-fine list in its position
+- **THEN** the visit is counted as correct
+
+#### Scenario: Wrong move resets
+- **WHEN** a card's streak is 2 and the user plays another move in its position
+- **THEN** the streak is 0
+
+### Requirement: Relapse
+A wrong visit to a learned card SHALL set the card back to active, count a relapse and reset its streak.
+
+#### Scenario: Mistake after learning
+- **WHEN** a learned card's position is reached and the user plays the original wrong move
+- **THEN** the card is active again, its relapse count increases and it will be unsuspended in Anki
 
 ### Requirement: Failure isolation
 An error while analysing one game SHALL NOT stop the run. The failed game SHALL stay unprocessed with its error recorded and SHALL be retried in the next run.
@@ -53,7 +82,7 @@ While a run is active the system SHALL expose its progress: the current phase, t
 - **THEN** the progress reports phase analysing and 12 of 20 games
 
 ### Requirement: Run summary
-Every run SHALL report the number of processed games per outcome, new cards, repeated mistakes, failed games, and the result of pushing pending cards (pushed, still pending, Anki reachable or not).
+Every run SHALL report the number of processed games per outcome, new cards by trigger, repeated mistakes, inaccuracies found, cards learned, relapses, failed games, and the result of the Anki synchronisation (pushed, still pending, suspended, unsuspended, Anki reachable or not).
 
 #### Scenario: Summary after run
 - **WHEN** a run processes 5 games (2 `bad_deviation`, 3 `no_mistake`) with 1 new card and 1 repeated mistake while Anki is closed

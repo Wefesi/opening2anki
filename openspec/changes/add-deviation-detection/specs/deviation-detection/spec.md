@@ -68,18 +68,22 @@ The system SHALL classify each judged user move by its centipawn loss against th
 - **THEN** the move is a mistake
 
 ### Requirement: Staged evaluation
-The system SHALL judge a non-book user move first at the quick-check depth (default 12) and accept it as fine when the quick loss is below the inaccuracy threshold minus the verification margin (default 15). Otherwise it SHALL judge at the engine depth (default 18), and when that loss lies within the verification margin of either threshold, it SHALL judge again at the verification depth (default 22). The deepest evaluation that ran SHALL decide and provide the reported numbers.
+A non-book user move SHALL be judged in up to three stages: quick-check depth (default 12) accepts it as fine below the inaccuracy threshold minus the verification margin (default 15); engine depth (default 18) classifies it as a mistake at or above the mistake threshold plus the margin; otherwise the verification depth (default 22) decides. The deepest stage that ran SHALL provide the reported numbers.
 
 #### Scenario: Clearly fine at quick depth
 - **WHEN** the quick check reports a loss of 5
 - **THEN** no deeper evaluation runs and the move is fine
 
-#### Scenario: Close case verified
-- **WHEN** the depth-18 loss is 26 and the depth-22 loss is 41
+#### Scenario: Depth 18 underestimates the loss
+- **WHEN** the quick loss is 35, the depth-18 loss is 3 and the depth-22 loss is 50
+- **THEN** the move is a mistake
+
+#### Scenario: Verified inaccuracy
+- **WHEN** the quick loss is 20, the depth-18 loss is 26 and the depth-22 loss is 41
 - **THEN** the move is an inaccuracy
 
 #### Scenario: Clear result at depth 18
-- **WHEN** the depth-18 loss is 125
+- **WHEN** the quick loss is 114 and the depth-18 loss is 112
 - **THEN** no verification runs and the move is a mistake
 
 ### Requirement: First card event ends the search

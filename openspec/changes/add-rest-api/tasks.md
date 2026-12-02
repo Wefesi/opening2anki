@@ -8,7 +8,7 @@
 ## 2. Games
 
 - [ ] 2.1 Implement `GET /api/games` with pagination and filters (incl. `theory_exit_by`, `reference_source`); verify tests for each filter and the page size cap
-- [ ] 2.2 Implement `GET /api/games/{id}` with deviation and card info incl. repeat count; verify tests for a game with and without card
+- [ ] 2.2 Implement `GET /api/games/{id}` with card event, inaccuracies and card info (status, streak, repeat count); verify tests for a game with and without card
 - [ ] 2.3 Implement `POST /api/games/import-pgn` (multipart, colour, 409 when a run is active); verify a test uploading `sample_games.pgn` with fake engine/provider/Anki
 
 ## 3. Sync and Anki
@@ -21,9 +21,11 @@
 - [ ] 4.1 Implement `stats/aggregator.py` (overview incl. theory exits by side and mistakes by source, mistake rate by opening with `min_games`, weekly ISO series, repeated mistakes; dismissed cards count as no mistake); verify aggregator unit tests on a seeded DB
 - [ ] 4.2 Expose the four stats endpoints; verify one TestClient test per endpoint
 
-## 4b. Dismiss
+## 4b. Cards and mastery
+
 
 - [ ] 4b.1 Implement `POST /api/cards/{id}/dismiss` and `/restore` (Anki note hint, pending card handling) and exclude dismissed cards from all stats; verify tests for dismiss/restore and stats before/after
+- [ ] 4b.2 Implement `GET /api/cards` (status/trigger filters, streak, relapses, repeat count) and `GET /api/stats/mastery`; verify TestClient tests on a seeded DB with active, learned, relapsed and dismissed cards
 
 ## 5. Settings and serve
 

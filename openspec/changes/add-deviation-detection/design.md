@@ -43,9 +43,19 @@ outcome = card_event ? card_event : no_mistake / no_user_moves
 
 ### Staged evaluation
 1. Quick at `quick_check_depth` (12): loss < `inaccuracy_threshold - verify_margin` (30 - 15 = 15) -> fine, stop.
-2. Normal at `engine_depth` (18): if the loss is not within `verify_margin` (15) of either threshold (i.e. outside 15..65 with defaults), its classification is final.
-3. Verify at `verify_depth` (22): decides the close cases.
+2. Normal at `engine_depth` (18): loss >= `mistake_threshold + verify_margin` (50 + 15 = 65) -> mistake, stop.
+3. Otherwise verify at `verify_depth` (22): its loss alone decides fine / inaccuracy / mistake.
 The deepest stage that ran provides all reported numbers. Every stage goes through the evaluation cache, so a recurring position (the typical habit case) is searched deeply only once.
+
+Measured on the example game (Stockfish 16, 2 threads, cloud container), loss in cp per depth:
+```
+move       d12   d18   d22
+5...d6      35     3    50   <- depth 18 alone would call it fine
+7...Qe7     17    32    24
+11...Bd7    39    21    12
+13...O-O   114   112   121   <- stable at every depth
+```
+Small losses are dominated by depth noise; only clear mistakes may skip verification. An earlier variant ("depth 18 is final unless close to a threshold") was rejected because it misses 5...d6.
 
 ### Result types
 `OpeningOutcome`: `bad_deviation`, `no_mistake`, `no_user_moves`.
@@ -59,6 +69,7 @@ The deepest stage that ran provides all reported numbers. Every stage goes throu
 
 ## Risks / Trade-offs
 
-- [Verification at depth 22 costs time] -> Only for close cases; cached per position; recurring lines are cheap after the first game.
+- [Verification at depth 22 costs time: ~6-20 s per position in the cloud container, expected 3-5x faster on a desktop PC] -> Only moves not cleared by the quick check and not clear mistakes are verified (5 of 13 judged moves in the example game); results are cached per position, so recurring lines are cheap after the first game; all depths are user settings; a benchmark task measures the real runtime on the user's PC.
+- [Even depth 22 is not exact for 30-50 cp losses] -> Accepted; the habit rule needs a repeat, and borderline cases may land on either side of a threshold.
 - [Habit needs a second occurrence] -> Accepted: one-off inaccuracies are treated as noise by design.
 - [Stricter one-card-per-game] -> A later mistake in a game whose card event was a habit is not carded in that game; it will surface in another game.

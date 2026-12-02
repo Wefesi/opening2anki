@@ -44,11 +44,11 @@ The system SHALL store at most one game per combination of source (`lichess`, `c
 - **THEN** both games are stored
 
 ### Requirement: Game analysis outcome
-The system SHALL record for every processed game its opening outcome (`bad_deviation`, `no_mistake` or `no_user_moves`), the ply and side (`user` or `opponent`) of the theory exit (if any), the ply of the user's first mistake (if any), the processing time, and the card it is linked to (if any). Unprocessed games MUST have no outcome.
+The system SHALL record for every processed game its opening outcome (`bad_deviation`, `no_mistake` or `no_user_moves`), the ply and side (`user` or `opponent`) of the theory exit (if any), the ply and trigger (`mistake` or `habit`) of the card event (if any), the processing time, and the card it is linked to (if any). Unprocessed games MUST have no outcome.
 
 #### Scenario: Processed game with mistake
 - **WHEN** a game is processed in which the opponent left theory at ply 7 and the user's first mistake is at ply 13
-- **THEN** the game is marked processed with outcome `bad_deviation`, theory exit ply 7 by the opponent, mistake ply 13 and a link to the card
+- **THEN** the game is marked processed with outcome `bad_deviation`, theory exit ply 7 by the opponent, event ply 13 with trigger `mistake` and a link to the card
 
 #### Scenario: Processed game without mistake
 - **WHEN** a game is processed and the user makes no mistake within the opening window
@@ -67,6 +67,24 @@ Each card SHALL record whether its correct move came from master theory (`book`)
 #### Scenario: Engine-mode card
 - **WHEN** a card is created for a mistake judged without master theory
 - **THEN** the card's reference source is `engine`
+
+### Requirement: Recorded inaccuracies
+The system SHALL store every inaccuracy found in a game with its position, played move, reference move, loss and game, and SHALL be able to count how often the same played move occurred as inaccuracy in the same position. Deleting a game SHALL delete its inaccuracies.
+
+#### Scenario: Habit count
+- **WHEN** the inaccuracy 5...d6 in the same position was stored for two different games
+- **THEN** the count for that position and move is 2
+
+### Requirement: Card lifecycle
+Each card SHALL have a status `active`, `learned` or `dismissed`, its trigger (`mistake` or `habit`), its current mastery streak, the number of relapses, when it was learned, and whether it is currently suspended in Anki. Every status change, repeat, correct or wrong visit and Anki suspension change SHALL be logged as a card event with its time and game.
+
+#### Scenario: Learned card
+- **WHEN** a card reaches its mastery streak
+- **THEN** its status is `learned`, the learned time is stored and a `learned` event is logged
+
+#### Scenario: Event history
+- **WHEN** a card was created, repeated once and then played correctly three times
+- **THEN** its event log lists `created`, `repeated` and three `correct` events in order
 
 ### Requirement: Dismissed mistakes
 A card SHALL be markable as dismissed (false positive) and SHALL be restorable. A dismissed card MUST NOT be pushed to Anki, MUST NOT be created again for later games with the same mistake, and its games SHALL be counted as games without mistake in statistics. Dismissing MUST NOT delete the card, its games or any Anki note.

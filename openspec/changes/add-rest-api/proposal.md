@@ -7,7 +7,7 @@ The dashboard needs a backend to talk to: listing analysed games, triggering syn
 ## What Changes
 
 - FastAPI application bound to localhost with consistent JSON errors and CORS for the Vite dev server.
-- Endpoints for games (list with filters, detail, PGN upload), sync (trigger in background, status), Anki (status, push pending), statistics (overview, mistake rate by opening, weekly rate, repeated mistakes), dismissing/restoring mistakes, and settings (read, validated update).
+- Endpoints for games (list with filters, detail, PGN upload), sync (trigger in background, status), Anki (status, push pending), statistics (overview, mistake rate by opening, weekly rate, repeated mistakes), dismissing/restoring mistakes, card list with mastery progress, mastery statistics (learned from cards), and settings (read, validated update).
 - `opening2anki serve` CLI command starting the API.
 
 ## Capabilities

@@ -4,7 +4,7 @@ Guidance for Claude Code (and humans) working in this repository.
 
 ## Project
 
-opening2anki is a self-hosted, single-user tool: it imports the user's chess games (Lichess, Chess.com, PGN files), finds the user's **first mistake in the opening** (judged against the Lichess Masters database or, where no theory exists, Stockfish) and creates **one type-in Anki card per mistake** via AnkiConnect. FastAPI backend + React dashboard, SQLite storage. Reviewing happens in Anki itself; the app never implements its own review or scheduling UI.
+opening2anki is a self-hosted, single-user tool: it imports the user's chess games (Lichess, Chess.com, PGN files), finds the user's **first mistake in the opening** (judged against the Lichess Masters database or, where no theory exists, Stockfish) and creates **one type-in Anki card per mistake or recurring inaccuracy** via AnkiConnect, and retires cards (suspends them) once the user plays the correct move in 3 games in a row. FastAPI backend + React dashboard, SQLite storage. Reviewing happens in Anki itself; the app never implements its own review or scheduling UI.
 
 It is shared as an open-source GitHub project: every user installs it locally and runs it against their own Anki (with AnkiConnect) and Stockfish. It is deliberately not a hosted or multi-user service.
 
@@ -80,7 +80,7 @@ Before every commit: `uv run ruff check`, `uv run ruff format --check` and `uv r
 
 ## Hard rules
 
-- AnkiConnect is **add-only**: never change scheduling, review history, note contents or tags; never delete notes. The only allowed note-type change is adding missing fields.
-- At most **one card per game**: the user's first mistake within the opening window (`max_opening_ply`, default 30). Never generate middlegame/endgame cards.
+- AnkiConnect changes are limited to: adding notes, adding missing note-type fields, and suspending/unsuspending opening2anki cards for mastery (learned / relapse). Never change scheduling intervals, review history, note contents or tags; never delete notes.
+- At most **one card per game**: the first card event within the opening window (`max_opening_ply`, default 30): a mistake (>= 50 cp) or a habit (the same inaccuracy of 30-49 cp in the same position for the 2nd time). Never generate middlegame/endgame cards.
 - The Lichess API token comes only from `.env` / environment. Never store it in the DB, return it from the API, log it, or commit it.
 - Personal repertoire support and background scheduling are out of scope for v1.

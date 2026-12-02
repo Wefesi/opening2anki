@@ -24,12 +24,23 @@ Before adding cards the system SHALL create the configured deck and the opening2
 - **WHEN** the note type in Anki was created by an earlier version without the field `AlsoFine`
 - **THEN** the field is added to the note type, existing notes keep their content and review state, and new cards are added
 
-### Requirement: Add-only behaviour
-The system SHALL only add new notes. It MUST NOT change scheduling, review history, contents or tags of existing notes, and MUST NOT delete notes.
+### Requirement: Limited changes to existing notes
+Besides adding notes, the system SHALL only suspend and unsuspend the cards of its own notes for mastery tracking. It MUST NOT change scheduling intervals, review history, contents or tags of existing notes, and MUST NOT delete notes.
 
 #### Scenario: Repeated mistake
 - **WHEN** a mistake that already has a note in Anki occurs in another game
 - **THEN** no request that modifies the existing note is sent to Anki
+
+### Requirement: Learned cards are suspended
+When a card's status is learned and its Anki card is not suspended, the system SHALL suspend it in Anki. When a card's status is active again after a relapse and its Anki card is suspended, the system SHALL unsuspend it. When Anki is not reachable, the change SHALL be applied on the next successful connection.
+
+#### Scenario: Card learned
+- **WHEN** a card reaches its mastery streak and Anki is reachable
+- **THEN** the card is suspended in Anki, keeps its review history, and is recorded as suspended
+
+#### Scenario: Relapse while Anki is closed
+- **WHEN** a learned, suspended card relapses while Anki is closed and Anki is opened before the next run
+- **THEN** the next run unsuspends the card
 
 ### Requirement: Deleted notes stay deleted
 A card that was added to Anki once SHALL never be added again, even if the user deleted the note in Anki.
