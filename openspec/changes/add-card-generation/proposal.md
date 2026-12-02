@@ -14,7 +14,7 @@ Order: change 7 of 16. Depends on `add-deviation-detection` (event details) and 
 - Back side: arrows for correct and played move, both moves, loss, evaluations from the user's perspective, reference source (master theory or Stockfish), master statistics (book mode only), also-fine moves, opening name, game info and link.
 - Board images as SVG media files (Anki Desktop, AnkiDroid, AnkiMobile).
 - Tags for colour, opening, time control, reference source and trigger.
-- The project's binding visual style guide `docs/design.md` (core part): printed-opening-book look, typography, light and dark palette as named tokens, notation and diagram style, forbidden "AI look" patterns, copy tone; later extended by the dashboard.
+- The project's binding visual style guide `docs/design.md` (core part): printed-opening-book look, typography, light and dark palette as named tokens, notation and diagram style, forbidden "AI look" patterns, accessibility basics and writing rules; later extended by the dashboard.
 - The Anki note type definition `anki/note_type.json`, styled after that guide and readable in Anki's normal and night mode.
 
 ## Capabilities

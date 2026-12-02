@@ -20,4 +20,4 @@
 
 - [ ] 4.1 Add dashboard screenshots and a short usage section to `README.md`; verify images render on GitHub
 
-- [ ] 4.2 Run all user-facing texts of this change through the Humanizer skill and check every view against `docs/design.md` in light and dark mode; verify with screenshots of each view in both modes attached to the PR
+- [ ] 4.2 Check all user-facing texts against the writing rules and every view against `docs/design.md` in light and dark mode; verify with screenshots of each view in both modes attached to the PR

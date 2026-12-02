@@ -25,7 +25,8 @@ The UI should look like a chess opening manual, not like a generic AI-generated 
 - **Shapes:** hairline rules and borders instead of shadows, small radii (0-4 px), generous margins like a printed page, dense tables.
 - **Notation as design element:** moves set in the serif face with move numbers, diagrams framed like book diagrams.
 - **Don'ts:** purple/blue gradients, gradient text, glassmorphism, large rounded cards with soft shadows everywhere, emoji or sparkle icons as decoration, centered hero sections, unmodified component-library defaults, stock illustration.
-- **Copy tone:** short, factual, no marketing language; all user-facing text is checked with the Humanizer skill before merging.
+- **Copy tone:** the writing rules of `docs/design.md` (short, factual, no marketing language).
+- **Enforcement:** a style check in the frontend CI fails on raw colour values or default Tailwind colour classes outside the token definitions, gradient utilities, `transition: all`, and emoji in UI source; everything not machine-checkable is reviewed via light/dark screenshots in the PR. No third-party design skills are used.
 
 ### Light and dark mode (decided with the user)
 Both modes are first-class. A switch in the header toggles light/dark; the choice is stored in `localStorage` (wrapped in try/catch) and applied before first paint via a `data-theme` attribute on `<html>`; without a stored choice the system preference (`prefers-color-scheme`) is used. Charts, board colours and arrows use the same tokens, so both modes stay consistent.

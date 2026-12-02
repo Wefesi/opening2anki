@@ -11,7 +11,8 @@
 - [ ] 1.2 Configure the Vite dev proxy `/api` -> `127.0.0.1:8000`; verify the health endpoint loads through the dev server
 - [ ] 1.3 Add router, layout with sidebar and the four pages (Games and Statistics as stubs); verify navigation between all pages in the browser
 - [ ] 1.4 Implement the typed API client (`types.ts`, error parsing into the backend error format) and react-query setup; verify a vitest unit test for error parsing
-- [ ] 1.5 Extend `.github/workflows/ci.yml` with the frontend job (lint, typecheck, test, build on Windows and Ubuntu); verify a green run
+- [ ] 1.5 Add a style check script (`npm run lint:style`) that fails on raw colour values or default Tailwind colour classes outside the token file, `bg-gradient-*`/`gradient` utilities, `transition: all` and emoji in `src/`; verify it passes on the code base and fails on a sample violation of each rule
+- [ ] 1.6 Extend `.github/workflows/ci.yml` with the frontend job (lint, style check, typecheck, test, build on Windows and Ubuntu); verify a green run
 
 ## 2. Shared components
 
@@ -29,4 +30,4 @@
 ## 4. Settings
 
 - [ ] 4.1 Settings form with field-level validation errors, success message, "future analyses only" note and read-only status (token, Stockfish, database location); verify an invalid and a valid save
-- [ ] 4.2 Run all user-facing texts of this change through the Humanizer skill and check every page against `docs/design.md` in both modes; verify with a screenshot of each page in light and dark mode attached to the PR
+- [ ] 4.2 Check all user-facing texts against the writing rules and every page against `docs/design.md` in both modes; verify with a screenshot of each page in light and dark mode attached to the PR

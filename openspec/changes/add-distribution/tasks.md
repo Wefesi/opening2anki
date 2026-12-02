@@ -15,6 +15,7 @@
 - [ ] 2.3 README: configuration reference for every bootstrap and user setting; verify against `Settings` and the user settings defaults
 - [ ] 2.4 README: first-sync and manual-import workflows plus troubleshooting; verify each troubleshooting case by reproducing it
 - [ ] 2.5 Refresh `docs/project_overview.md` to the final architecture; verify no references to removed features remain
+- [ ] 2.6 README section "Third-party components" (Lichess chess-openings dataset CC0, bundled fonts SIL OFL, runtime dependencies) with source and licence; verify every bundled third-party file is listed and its licence file is present
 
 ## 3. Verification
 

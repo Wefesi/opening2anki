@@ -31,6 +31,10 @@ All dashboard pages SHALL follow the project's visual style guide (`docs/design.
 - **WHEN** a new component is added to the dashboard
 - **THEN** it uses only the colour tokens and fonts defined in the style guide
 
+#### Scenario: Forbidden pattern
+- **WHEN** a change introduces a gradient utility or a raw colour value in a component
+- **THEN** the frontend CI style check fails
+
 ### Requirement: First-start setup
 As long as no first sync has happened, the dashboard SHALL show a setup step that asks for the Lichess and Chess.com usernames and how many of the most recent games to analyse (0, 20, 50 or a custom number, default 20), shows an estimated duration based on the number of games, explains that 0 starts with future games only, saves the choices and starts the first sync in the background.
 
