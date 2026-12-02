@@ -29,6 +29,15 @@ opening2anki serve  -> http://127.0.0.1:8000
 ```
 Prebuilt frontend assets attached to the GitHub release (zip) are an alternative for users without Node; documented as optional.
 
+### Start files and browser
+- `opening2anki serve` waits until `/api/health` answers, then opens `http://127.0.0.1:<port>` with Python's `webbrowser` module. `--no-browser` disables this (used by CI and tests).
+- If the port is busy, `serve` probes `/api/health`: an answering opening2anki instance -> open the browser and exit 0 (so a second double-click just shows the dashboard); anything else -> error, exit 1.
+- Start files in the repo root activate `.venv` (created by the documented install steps) and run `opening2anki serve`. The console window stays open and shows the log; closing it (or Ctrl+C) stops the app. Missing `.venv` -> the start file prints which install step is missing and waits for a key press instead of flashing closed.
+  - Windows `start-opening2anki.bat` (double-click in Explorer; README shows how to pin a desktop shortcut).
+  - macOS `start-opening2anki.command` (executable bit set in git).
+  - Linux `start-opening2anki.sh` (executable bit set in git).
+- Alternatives rejected for v1: a tray icon or native window (extra GUI dependency per OS), a packaged `.exe` (PyInstaller; larger build and antivirus false positives). Can be revisited after v0.1.0.
+
 ### Platforms
 Windows 10/11 (primary, manual smoke test), macOS and Linux (CI for backend/frontend; macOS smoke test best effort). Paths via `pathlib`; no shell-specific scripts (Python helper instead of bash/PowerShell).
 

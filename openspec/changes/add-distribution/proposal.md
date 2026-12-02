@@ -8,6 +8,7 @@ opening2anki is meant to be cloned and run by other chess players on their own m
 
 - `opening2anki serve` additionally serves the built dashboard, so one command and one URL run the whole app.
 - Clear message when the dashboard has not been built yet.
+- Double-click start files for Windows, macOS and Linux that start the app and open the dashboard in the default browser automatically; starting again while the app runs just opens the dashboard.
 - Installation via `pip install -e backend` plus a frontend build step, documented for Windows (primary), macOS and Linux.
 - README: pitch, features, prerequisites (Python, Stockfish, Anki + AnkiConnect, optional Lichess token), configuration reference, first-sync workflow, troubleshooting.
 - Continuous delivery on GitHub: every merge to `main` updates an automated release pull request (version bump + changelog from conventional commits); merging that pull request tags the version and publishes a GitHub Release with the Python wheel and a prebuilt dashboard zip, but only if all CI checks pass.
@@ -20,11 +21,12 @@ opening2anki is meant to be cloned and run by other chess players on their own m
 - `distribution`: Installation, single-command start, supported platforms, and automated versioned releases.
 
 ### Modified Capabilities
-- `cli`: `opening2anki serve` also serves the dashboard.
+- `cli`: `opening2anki serve` also serves the dashboard, opens the browser by default and detects an already running instance.
 
 ## Impact
 
-- Code: `backend/opening2anki/main.py` (static files), build helper script `scripts/build_frontend.py`, `pyproject.toml` package data.
+- Code: `backend/opening2anki/main.py` (static files), `backend/opening2anki/cli.py` (`serve` browser handling), build helper script `scripts/build_frontend.py`, `pyproject.toml` package data.
+- Start files: `start-opening2anki.bat` (Windows), `start-opening2anki.command` (macOS), `start-opening2anki.sh` (Linux) in the repository root.
 - Docs: `README.md`, `docs/`.
 - CI/CD: new `.github/workflows/release.yml`, `release-please-config.json`, `.release-please-manifest.json`, `CHANGELOG.md` (generated).
 - Release: Git tag `v0.1.0` and later tags created automatically.

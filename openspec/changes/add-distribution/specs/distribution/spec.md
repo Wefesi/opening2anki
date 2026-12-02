@@ -13,6 +13,17 @@ After installation, one command SHALL start the backend and serve the dashboard 
 - **WHEN** the user runs `opening2anki serve` after installing and building the dashboard
 - **THEN** opening `http://127.0.0.1:8000` in a browser shows the dashboard and the dashboard can reach the API
 
+### Requirement: Double-click start
+The repository SHALL provide a start file for Windows, macOS and Linux that starts the application and opens the dashboard in the default browser, without typing commands. Closing the start window SHALL stop the application.
+
+#### Scenario: Start on Windows
+- **WHEN** the user double-clicks `start-opening2anki.bat` after installation
+- **THEN** a console window shows the server log and the default browser opens the dashboard
+
+#### Scenario: Installation incomplete
+- **WHEN** the user double-clicks the start file before completing the installation
+- **THEN** the window explains which installation step is missing and stays open until a key is pressed
+
 ### Requirement: Missing dashboard build
 When the dashboard has not been built, the application SHALL still serve the API and SHALL show a page explaining how to build the dashboard instead of the dashboard.
 
