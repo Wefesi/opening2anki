@@ -84,6 +84,8 @@ Before every commit: `uv run ruff check`, `uv run ruff format --check` and `uv r
 - **Commits**: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`); `feat!:` or `BREAKING CHANGE:` for breaking changes.
 - **Windows first**: the main user develops on Windows. Use `pathlib`, no shell-specific scripts in the app, read files as UTF-8 (PGN: cp1252 fallback), find `stockfish.exe` via PATH. CI runs on Windows and Ubuntu.
 - **Tests with every task**: each task lands its own tests; network (Lichess, Chess.com, AnkiConnect) is mocked; Stockfish-dependent tests use the skip marker.
+- **Visual design**: all UI and card styling follows `docs/design.md` (printed chess opening book look, light and dark mode, no generic "AI look": no gradients, glassmorphism, emoji decoration, soft-shadow card grids or unmodified component-library defaults). Only the colour tokens and fonts defined there are used.
+- **User-facing text** (UI, card texts, README, docs): short and factual; run it through the Humanizer skill (`/humanizer`, plugin `blader/humanizer`) before merging.
 - **Database access only through SQLModel** classes in `backend/opening2anki/db/models.py`; they are the single schema definition. No raw SQL in application code, no hand-written schema file.
 - **Every model change ships with an Alembic migration** (`cd backend && uv run alembic revision --autogenerate -m "..."`, review the generated file, SQLite batch mode is enabled) and an updated `docs/db_schema.md`. Tests fail if the migrations or the docs do not match the models. The app applies migrations automatically on start (after backing up the DB file).
 

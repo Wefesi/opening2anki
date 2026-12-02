@@ -13,6 +13,24 @@ The dashboard SHALL provide the pages Overview, Games, Statistics and Settings r
 - **WHEN** the user clicks "Statistics" in the navigation
 - **THEN** the Statistics page is shown and the navigation stays visible
 
+### Requirement: Light and dark mode
+The dashboard SHALL offer a light and a dark mode that the user can switch at any time from every page. The choice SHALL be remembered in the browser; without a stored choice the dashboard SHALL follow the operating system's colour preference. All pages, charts and boards SHALL be readable in both modes.
+
+#### Scenario: Switch to dark mode
+- **WHEN** the user switches to dark mode on the Overview page and reloads the browser
+- **THEN** all pages are shown in dark mode
+
+#### Scenario: No stored choice
+- **WHEN** the dashboard is opened for the first time on a system set to dark mode
+- **THEN** the dashboard is shown in dark mode
+
+### Requirement: Visual style guide
+All dashboard pages SHALL follow the project's visual style guide (`docs/design.md`): its typography, colour tokens and shapes, and none of the patterns it lists as forbidden.
+
+#### Scenario: New component
+- **WHEN** a new component is added to the dashboard
+- **THEN** it uses only the colour tokens and fonts defined in the style guide
+
 ### Requirement: First-start setup
 As long as no first sync has happened, the dashboard SHALL show a setup step that asks for the Lichess and Chess.com usernames and how many of the most recent games to analyse (0, 20, 50 or a custom number, default 20), shows an estimated duration based on the number of games, explains that 0 starts with future games only, saves the choices and starts the first sync in the background.
 

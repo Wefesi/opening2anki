@@ -14,6 +14,9 @@ See proposal.md. Built on the frame, API client and react-query setup of `add-da
 
 ## Decisions
 
+### Visual style
+All views follow `docs/design.md` (from `add-dashboard-core`) in light and dark mode: game detail laid out like a book page (diagram + annotated move list), arrows and markers in the semantic colour tokens, charts in the palette tokens with hairline axes and no gradients.
+
 ### Board
 `react-chessboard` in read-only mode with custom arrows (green correct, red played), oriented to the user's colour; stepping through the move list moves the board. Alternative (render backend SVG) rejected: the detail view needs interactive stepping.
 

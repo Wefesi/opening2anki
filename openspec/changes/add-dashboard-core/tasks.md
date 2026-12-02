@@ -1,8 +1,13 @@
 # Tasks
 
+## 0. Design foundation
+
+- [ ] 0.1 Extend `docs/design.md` (created in `add-card-generation`) with the dashboard specifics: page layout, navigation, tables, forms, charts, toasts, light/dark switch; verify by review with the user before any page is built
+
 ## 1. Setup
 
 - [ ] 1.1 Add `index.html`, `src/main.tsx`, TypeScript config, Tailwind/PostCSS config and scripts `dev`, `build`, `lint`, `typecheck`, `test`; verify `npm run build` succeeds on Windows
+- [ ] 1.1a Add the self-hosted fonts and the Tailwind theme (CSS variables for both modes, `data-theme` on `<html>`, no default Tailwind colours); verify a style sample page renders correctly in light and dark mode
 - [ ] 1.2 Configure the Vite dev proxy `/api` -> `127.0.0.1:8000`; verify the health endpoint loads through the dev server
 - [ ] 1.3 Add router, layout with sidebar and the four pages (Games and Statistics as stubs); verify navigation between all pages in the browser
 - [ ] 1.4 Implement the typed API client (`types.ts`, error parsing into the backend error format) and react-query setup; verify a vitest unit test for error parsing
@@ -12,6 +17,7 @@
 
 - [ ] 2.1 Implement the Anki status indicator (reachable, pending count, polling); verify manually with Anki open and closed
 - [ ] 2.2 Implement the error/empty-state components and toasts; verify by stopping the backend and reloading a page
+- [ ] 2.3 Implement the light/dark switch in the header (stored in `localStorage` with try/catch, applied before first paint, system preference as default); verify switching, reload persistence and a first visit with the OS in dark mode
 
 ## 3. Overview and first start
 
@@ -23,3 +29,4 @@
 ## 4. Settings
 
 - [ ] 4.1 Settings form with field-level validation errors, success message, "future analyses only" note and read-only status (token, Stockfish, database location); verify an invalid and a valid save
+- [ ] 4.2 Run all user-facing texts of this change through the Humanizer skill and check every page against `docs/design.md` in both modes; verify with a screenshot of each page in light and dark mode attached to the PR

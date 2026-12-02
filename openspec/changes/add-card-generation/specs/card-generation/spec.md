@@ -77,3 +77,10 @@ Each card SHALL carry the tags `opening2anki`, the user's colour, the opening na
 - **GIVEN** a card is created from a rapid game in the Italian Game where the user played White
 - **WHEN** the correct move comes from master theory
 - **THEN** the note has the tags `opening2anki`, `o2a::color::white`, `o2a::opening::Italian_Game`, `o2a::tc::rapid`, `o2a::source::book` and `o2a::trigger::mistake`
+
+### Requirement: Night mode
+Cards SHALL be readable in Anki's normal and night mode, including the board images.
+
+#### Scenario: Night mode on AnkiDroid
+- **WHEN** a card is reviewed on AnkiDroid with night mode enabled
+- **THEN** text, board and arrows are clearly readable on the dark background

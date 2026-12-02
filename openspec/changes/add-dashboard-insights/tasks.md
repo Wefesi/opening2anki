@@ -16,6 +16,8 @@
 - [ ] 3.1 Add `recharts`; mistake rate per opening, weekly rate and repeated mistakes list; verify with seeded data
 - [ ] 3.2 "Learned from cards": cumulative chart, active/learned/dismissed counts, average time to learn, relapses, active cards with progress; verify with seeded data (4 of 12 learned)
 
-## 4. Documentation
+## 4. Documentation and review
 
 - [ ] 4.1 Add dashboard screenshots and a short usage section to `README.md`; verify images render on GitHub
+
+- [ ] 4.2 Run all user-facing texts of this change through the Humanizer skill and check every view against `docs/design.md` in light and dark mode; verify with screenshots of each view in both modes attached to the PR

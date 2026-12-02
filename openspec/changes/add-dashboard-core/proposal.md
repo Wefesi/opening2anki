@@ -8,6 +8,8 @@ Order: change 13 of 16. Depends on `add-rest-api`.
 
 ## What Changes
 
+- Apply the binding visual style guide `docs/design.md` (printed chess opening book: serif typography, paper and ink colours, board colours as accents, fine rules instead of shadows, explicit list of generic "AI look" patterns to avoid), extended here with the dashboard specifics before any page is built.
+- Light and dark mode, switchable in the header, remembered per browser, defaulting to the system preference.
 - React + Vite + TypeScript + Tailwind single-page app with navigation for Overview, Games, Statistics and Settings (Games and Statistics as stubs here); English UI.
 - First-start setup: usernames, how many recent games to analyse (0 / 20 / 50 / custom) with an estimated duration, then the first sync starts in the background.
 - Overview: sync button with live progress ("Analysing 12/20"), Anki status, pending cards with push button, last sync summary, key figures.
@@ -25,6 +27,7 @@ Order: change 13 of 16. Depends on `add-rest-api`.
 
 ## Impact
 
-- Code: `frontend/` (`index.html`, `src/main.tsx`, router, layout, Overview and Settings pages, shared components, typed API client).
+- Docs: `docs/design.md` (dashboard section).
+- Code: `frontend/` (incl. Tailwind theme tokens and self-hosted fonts), (`index.html`, `src/main.tsx`, router, layout, Overview and Settings pages, shared components, typed API client).
 - Dependencies: `react-router-dom`, `@tanstack/react-query`, `tailwindcss`; dev: `eslint`, `vitest`, `@types/*`.
 - CI: Node job in `.github/workflows/ci.yml`.
