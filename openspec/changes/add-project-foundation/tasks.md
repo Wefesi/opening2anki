@@ -9,12 +9,12 @@
 
 ## 2. Packaging and dependencies
 
-- [ ] 2.1 Add runtime dependencies (`fastapi`, `sqlmodel`, `pydantic-settings`) and a `dev` extra (`pytest`, `ruff`) to `pyproject.toml`, configure ruff; verify `pip install -e "backend[dev]"` succeeds in a fresh virtualenv on Windows
+- [ ] 2.1 Add runtime dependencies (`fastapi`, `sqlmodel`, `pydantic-settings`, `platformdirs`) and a `dev` extra (`pytest`, `ruff`) to `pyproject.toml`, configure ruff; verify `pip install -e "backend[dev]"` succeeds in a fresh virtualenv on Windows
 - [ ] 2.2 Configure ruff (line length, import sorting) and run `ruff check` / `ruff format --check` cleanly on the existing code
 
 ## 3. Configuration
 
-- [ ] 3.1 Implement the bootstrap `Settings` class and cached `get_settings()` (database URL, Stockfish path, engine threads/hash, AnkiConnect URL, Lichess token); verify with `tests/test_config.py` that defaults apply without `.env` and values are overridden with one
+- [ ] 3.1 Implement the bootstrap `Settings` class and cached `get_settings()` (database URL defaulting to the per-user data folder via `platformdirs`, Stockfish path, engine threads/hash, AnkiConnect URL, Lichess token); verify with `tests/test_config.py` that defaults apply without `.env` (incl. the data-folder path, created on demand) and values are overridden with one
 - [ ] 3.2 Rewrite `backend/.env.example` with every bootstrap key plus the optional seed keys (`LICHESS_USERNAME`, `CHESSCOM_USERNAME`), each commented; verify every `Settings` field appears in it
 - [ ] 3.3 Implement user settings access (read all, validated update, defaults, seeding from env on first start) on top of the `settings` table; verify tests for defaults, env seeding, DB-wins-after-seeding and rejection of invalid values with field names
 - [ ] 3.4 Ensure the token never appears in `repr`/logs (`SecretStr`); verify a test asserting the token value is absent from `repr(get_settings())`
@@ -23,7 +23,7 @@
 
 - [ ] 4.1 Implement SQLModel entities `Game`, `OpeningCache`, `EngineCache`, `CardMapping`, `SyncState`, `Setting` per design.md; verify `SQLModel.metadata.create_all` on a temp DB creates all six tables
 - [ ] 4.2 Implement `session.py`: engine from `DATABASE_URL`, `PRAGMA foreign_keys=ON` and `journal_mode=WAL` listener, `get_session()` generator, idempotent `init_db()` including settings seeding; verify a test reading both PRAGMAs and running `init_db()` twice
-- [ ] 4.3 Write `tests/test_db.py`: game round trip, duplicate `(source, external_id)` raises `IntegrityError`, duplicate `card_hash` raises, two games linking one card, deleting the source game nulls `source_game_id`, duplicate sync cursor raises, duplicate engine cache key raises; verify `pytest` passes
+- [ ] 4.3 Write `tests/test_db.py`: game round trip, duplicate `(source, external_id)` raises `IntegrityError`, duplicate `card_hash` raises, two games linking one card, deleting the source game nulls `source_game_id`, duplicate sync cursor raises, duplicate engine cache key raises, dismissing/restoring a card only toggles `dismissed_at`; verify `pytest` passes
 - [ ] 4.4 Update `schema.sql` and `docs/db_schema.md` to the final model (new game and card columns, `settings` and `engine_cache` tables, no repertoire tables) and add a test comparing table/column names of `schema.sql` with `SQLModel.metadata`; verify the test passes and fails when a column is removed from `schema.sql`
 
 ## 5. Continuous integration

@@ -53,6 +53,17 @@ Each card SHALL record whether its correct move came from master theory (`book`)
 - **WHEN** a card is created for a mistake judged without master theory
 - **THEN** the card's reference source is `engine`
 
+### Requirement: Dismissed mistakes
+A card SHALL be markable as dismissed (false positive) and SHALL be restorable. A dismissed card MUST NOT be pushed to Anki, MUST NOT be created again for later games with the same mistake, and its games SHALL be counted as games without mistake in statistics. Dismissing MUST NOT delete the card, its games or any Anki note.
+
+#### Scenario: Dismiss and restore
+- **WHEN** a card linked to two games is dismissed and later restored
+- **THEN** while dismissed both games count as without mistake, and after restoring they count as mistakes again
+
+#### Scenario: Pending card dismissed
+- **WHEN** a pending card is dismissed and Anki becomes reachable
+- **THEN** the card is not added to Anki
+
 ### Requirement: Pending card state
 A card that has not yet been added to Anki SHALL be stored as pending (no Anki note id). A card SHALL become synced once its Anki note id is stored.
 

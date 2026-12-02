@@ -21,17 +21,20 @@ A generic top-level package named `app` collides easily once installed with pip.
 
 ### Two-tier configuration
 - **Bootstrap settings** (`pydantic-settings`, read from environment and `backend/.env`): `DATABASE_URL`, `STOCKFISH_PATH`, `ENGINE_THREADS`, `ENGINE_HASH_MB`, `ANKICONNECT_URL`, `LICHESS_API_TOKEN`. Changing them requires a restart. They are never written by the app.
-- **User settings** (table `settings`, key -> JSON value): `lichess_username`, `chesscom_username`, `deviation_threshold_cp` (80), `engine_depth` (18), `min_master_games` (10), `max_opening_ply` (30), `quick_check_depth` (10), `deep_check_min_loss_cp` (50), `anki_deck_name` ("opening2anki"), `time_controls` (["rapid","classical"]), `initial_sync_games` (20).
+- **User settings** (table `settings`, key -> JSON value): `lichess_username`, `chesscom_username`, `deviation_threshold_cp` (50), `engine_depth` (18), `min_master_games` (10), `max_opening_ply` (30), `quick_check_depth` (10), `deep_check_min_loss_cp` (30), `anki_deck_name` ("opening2anki"), `time_controls` (["rapid","classical"]), `initial_sync_games` (20).
 - On first start, missing user settings are seeded from same-named environment variables if present (e.g. `LICHESS_USERNAME`), otherwise from the defaults. Afterwards the DB is authoritative.
 - Alternative (write back to `.env`) rejected: rewriting a user-edited file is fragile and mixes secrets with UI state.
 
 ### Tables
-- `games`: as in `schema.sql` plus `opening_name`, `site_url`, `opponent`, `opening_outcome` (`bad_deviation` | `no_mistake` | `no_user_moves`, nullable until processed), `theory_exit_ply` (nullable), `theory_exit_by` (`user` | `opponent`, nullable), `mistake_ply` (nullable), `card_mapping_id` (FK -> `card_mapping.id`, `ON DELETE SET NULL`), `last_error` (nullable text). `external_id` becomes NOT NULL.
-- `card_mapping`: as in `schema.sql` plus `reference_source` (`book` | `engine`); `card_type` only `opening_deviation`; `anki_note_id IS NULL` means "pending upload". `source_game_id` stays the first game that produced the card.
+- `games`: as in `schema.sql` plus `eco`, `opening_name`, `site_url`, `opponent`, `opening_outcome` (`bad_deviation` | `no_mistake` | `no_user_moves`, nullable until processed), `theory_exit_ply` (nullable), `theory_exit_by` (`user` | `opponent`, nullable), `mistake_ply` (nullable), `card_mapping_id` (FK -> `card_mapping.id`, `ON DELETE SET NULL`), `last_error` (nullable text). `external_id` becomes NOT NULL.
+- `card_mapping`: as in `schema.sql` plus `reference_source` (`book` | `engine`), `also_fine_json` (alternative moves below the threshold), `dismissed_at` (nullable; set = dismissed as false positive); `card_type` only `opening_deviation`; `anki_note_id IS NULL` means "pending upload". `source_game_id` stays the first game that produced the card.
 - `engine_cache`: `fen`, `depth`, `moves_key`, `result_json`, `created_at`; UNIQUE(`fen`, `depth`, `moves_key`).
 - `opening_cache`, `sync_state`: unchanged.
 - `settings`: `key TEXT PRIMARY KEY`, `value_json TEXT NOT NULL`, `updated_at TEXT NOT NULL`.
 - `repertoires`, `repertoire_entries`: removed.
+
+### Default database location
+`DATABASE_URL` defaults to a file `opening2anki.db` in the per-user data folder from `platformdirs.user_data_dir("opening2anki", appauthor=False)`: Windows `%APPDATA%\opening2anki\` (roaming), macOS `~/Library/Application Support/opening2anki/`, Linux `$XDG_DATA_HOME/opening2anki/` (`~/.local/share/...`). The folder is created on start. Rationale: independent of the working directory (start files, updates, re-clones). An explicit `DATABASE_URL` still wins. The resolved path is exposed read-only to the API/dashboard.
 
 ### SQLite connection setup
 Engine created from `DATABASE_URL`; a `connect` listener sets `PRAGMA foreign_keys = ON` and `PRAGMA journal_mode = WAL` (dashboard reads while a sync writes). `init_db()` = `SQLModel.metadata.create_all` + settings seeding; idempotent.

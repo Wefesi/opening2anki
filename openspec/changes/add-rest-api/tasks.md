@@ -18,11 +18,15 @@
 
 ## 4. Statistics
 
-- [ ] 4.1 Implement `stats/aggregator.py` (overview incl. theory exits by side and mistakes by source, by opening, weekly ISO series, repeated mistakes); verify aggregator unit tests on a seeded DB
+- [ ] 4.1 Implement `stats/aggregator.py` (overview incl. theory exits by side and mistakes by source, mistake rate by opening with `min_games`, weekly ISO series, repeated mistakes; dismissed cards count as no mistake); verify aggregator unit tests on a seeded DB
 - [ ] 4.2 Expose the four stats endpoints; verify one TestClient test per endpoint
+
+## 4b. Dismiss
+
+- [ ] 4b.1 Implement `POST /api/cards/{id}/dismiss` and `/restore` (Anki note hint, pending card handling) and exclude dismissed cards from all stats; verify tests for dismiss/restore and stats before/after
 
 ## 5. Settings and serve
 
-- [ ] 5.1 Implement `GET`/`PUT /api/settings` incl. read-only status fields and no secret values; verify tests for 422 field errors and that the token never appears in the response
+- [ ] 5.1 Implement `GET`/`PUT /api/settings` incl. read-only status fields (incl. `database_path`) and no secret values; verify tests for 422 field errors and that the token never appears in the response
 - [ ] 5.2 Implement `opening2anki serve [--port]` on 127.0.0.1 with port-in-use handling; verify a CLI test and a manual `curl` against `/api/health`
 - [ ] 5.3 Document the API (link to `/docs` OpenAPI page) in `README.md`; verify the link works with the server running

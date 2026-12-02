@@ -28,6 +28,13 @@ The system SHALL evaluate a position to the configured depth and return the scor
 - **WHEN** a position where Black is a queen up is evaluated with Black to move
 - **THEN** the score is strongly positive
 
+### Requirement: Top moves of a position
+The system SHALL be able to return the best moves of a position (up to a requested number) with their evaluations from the mover's perspective in a single search.
+
+#### Scenario: Top three
+- **WHEN** the top 3 moves of the starting position are requested at depth 18
+- **THEN** three distinct legal moves are returned, ordered by evaluation
+
 ### Requirement: Mate score conversion
 The system SHALL convert a forced-mate score into a centipawn value of +10000 when the side to move mates and -10000 when it gets mated, and SHALL indicate that the score is a mate score.
 

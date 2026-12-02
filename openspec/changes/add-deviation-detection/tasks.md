@@ -9,9 +9,9 @@
 
 - [ ] 2.1 Implement the traversal over user moves within `max_opening_ply`, skipping opponent moves, with per-position book/engine mode; verify tests: opponent rare move does not stop, transposition back into book, mistake at ply 31 ignored, `no_user_moves`
 - [ ] 2.2 Implement reference selection (engine-best book move via one `root_moves` search, engine best in engine mode) and book-move acceptance without engine calls; verify tests incl. engine call counter = 0 for book moves
-- [ ] 2.3 Implement two-stage evaluation (`quick_check_depth`, `deep_check_min_loss_cp`, `engine_depth`); verify tests: quick 10 -> no deep call, quick 90/deep 40 -> no mistake, quick 90/deep 120 -> mistake with deep values reported
-- [ ] 2.4 Implement first-mistake logic (threshold inclusive, absolute eval ignored, sound moves continue); verify tests: sideline then tactic at move 9, loss exactly 80, winning +900 -> +600, unpunished opponent blunder
-- [ ] 2.5 Record theory exit (ply, user/opponent) and build `MistakeResult` incl. reference source and master stats; verify tests for both exit kinds and a Black game reporting ply 10
+- [ ] 2.3 Implement two-stage evaluation (`quick_check_depth`, `deep_check_min_loss_cp`, `engine_depth`); verify tests: quick 10 -> no deep call, quick 60/deep 40 -> no mistake, quick 60/deep 120 -> mistake with deep values reported
+- [ ] 2.4 Implement first-mistake logic (threshold inclusive, absolute eval ignored, sound moves continue); verify tests: sideline then tactic at move 9, loss exactly 50, winning +900 -> +600, unpunished opponent blunder
+- [ ] 2.5 Record theory exit (ply, user/opponent) and build `MistakeResult` incl. reference source, also-fine moves (loss < threshold) and master stats; verify an also-fine test (`c4` listed) and verify tests for both exit kinds and a Black game reporting ply 10
 - [ ] 2.6 Add the `on_progress` callback and propagate `OpeningBookUnavailable`/`EngineFailure`; verify a progress-count test and an error test
 
 ## 3. Integration check

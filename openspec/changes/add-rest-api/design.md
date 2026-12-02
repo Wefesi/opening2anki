@@ -33,11 +33,15 @@ All errors: `{"error": {"code": "<snake_case>", "message": "...", "details": {..
 | GET | `/api/anki/status` | `reachable`, `version`, `pending_cards`, `due_cards` (findCards `deck:"<deck>" is:due`) |
 | POST | `/api/anki/push-pending` | push summary; 503 if unreachable |
 | GET | `/api/stats/overview` | games by outcome, theory exits by user/opponent, mistakes by reference source, total cards, pending, repeated mistakes, games with error |
-| GET | `/api/stats/by-opening` | per opening: games, mistakes, games without mistake |
+| GET | `/api/stats/by-opening` | per opening (normalised name + ECO): games, mistakes, mistake rate; `min_games` filter (default 3); sorted by mistake rate |
 | GET | `/api/stats/weekly` | per ISO week: games analysed, bad deviations, rate |
 | GET | `/api/stats/repeated` | cards ordered by number of linked games (> 1), top 20 |
-| GET | `/api/settings` | user settings + read-only `lichess_token_configured`, `stockfish_found`, `ankiconnect_url` |
+| POST | `/api/cards/{id}/dismiss` | mark as false positive; response says whether a note already exists in Anki (user must delete/suspend it there) |
+| POST | `/api/cards/{id}/restore` | undo dismiss; a never-pushed card becomes pending again |
+| GET | `/api/settings` | user settings + read-only `lichess_token_configured`, `stockfish_found`, `ankiconnect_url`, `database_path` |
 | PUT | `/api/settings` | partial update, validation per configuration spec, 422 with field errors |
+
+Dismissed cards are counted as "no mistake" in all statistics endpoints.
 
 ### Network exposure
 `opening2anki serve` runs uvicorn on `127.0.0.1:8000` (`--port` option). CORS allows only `http://localhost:5173` and `http://127.0.0.1:5173`.

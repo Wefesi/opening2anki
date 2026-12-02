@@ -49,6 +49,13 @@ The back side SHALL state whether the correct move comes from master theory or f
 - **WHEN** the back side of a card whose correct move comes from Stockfish is shown
 - **THEN** it states that there is no master theory in this position and contains no master move statistics
 
+### Requirement: Also-fine moves on the back side
+The back side SHALL list the other evaluated moves whose loss relative to the correct move is below the threshold, each with its loss, so the user can grade an alternative answer themselves. When there are none, the list SHALL be omitted.
+
+#### Scenario: Alternative answer
+- **WHEN** a card's correct move is `Nf3` and `c4` loses only 5 centipawns against it
+- **THEN** the back side shows "Also fine" with `c4` and its loss
+
 ### Requirement: Cross-client images
 Board images SHALL be stored as separate image files in Anki's media collection with names derived from the card identity, so that they display on Anki Desktop, AnkiDroid and AnkiMobile.
 

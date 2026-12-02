@@ -16,6 +16,10 @@ A processing run SHALL analyse every unprocessed game, oldest first, using the u
 ### Requirement: Card creation and repeated mistakes
 For a `bad_deviation` the run SHALL create a new pending card if no card with the same identity exists; otherwise it SHALL link the game to the existing card without changing that card.
 
+#### Scenario: Repeated dismissed mistake
+- **WHEN** a game produces a card identity that exists and is dismissed
+- **THEN** no new card is created and the game is linked to the dismissed card
+
 #### Scenario: Repeated mistake
 - **WHEN** a game produces a card identity that already exists
 - **THEN** no new card is created, the game is linked to the existing card, and the card's repeat count increases by one

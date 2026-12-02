@@ -22,6 +22,9 @@ See proposal.md. Depends on `add-project-foundation` (settings, `Game` and `Open
 ### External id for manual imports
 `sha256` over the normalised movetext (UCI moves joined) plus `White`, `Black`, `Date` headers. Re-importing the same file therefore deduplicates even though PGNs carry no platform id. Platform games use the platform's game id.
 
+### Opening classification
+The Lichess `chess-openings` dataset (files `a.tsv`-`e.tsv`: eco, name, pgn; CC0) is vendored into `backend/opening2anki/data/openings/` with its license note. At start it is loaded into a dict `normalised EPD -> (eco, name)` by replaying each line's moves. For a game the importer replays the mainline and keeps the last matching position up to the maximum opening ply; that entry's ECO and name are stored. No match -> name "Unknown opening", ECO null. The platform `Opening`/`ECO` headers are ignored for consistency. Matching by position handles transpositions.
+
 ### Colour detection
 Case-insensitive comparison of `White`/`Black` headers against the configured Lichess and Chess.com usernames. An explicit colour (CLI flag / upload field) wins. No match and no explicit colour -> skipped with reason `unknown_color`.
 

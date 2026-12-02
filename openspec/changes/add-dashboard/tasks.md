@@ -24,9 +24,10 @@
 - [ ] 4.1 Paginated games table with outcome/card badges and filters; verify each filter against the API response
 - [ ] 4.2 PGN upload dialog with colour selection and summary; verify uploading `examples/sample_games.pgn`
 - [ ] 4.3 Game detail: board with arrows and orientation, move list with distinct theory-exit and mistake markers and stepping, reference source note, evaluations, master stats, repeat count, external link; verify for a book-mode mistake, an engine-mode mistake after an opponent exit, and a `no_mistake` game
+- [ ] 4.4 "Dismiss mistake" / "Restore" buttons with Anki hint; verify dismiss and restore update the detail view and the statistics
 
 ## 5. Statistics and settings
 
-- [ ] 5.1 Statistics page with Recharts charts (by opening, weekly rate) and repeated mistakes list; verify with seeded data
-- [ ] 5.2 Settings form with field-level validation errors, success message, "future analyses only" note and read-only status; verify an invalid and a valid save
+- [ ] 5.1 Statistics page with Recharts charts (mistake rate per opening with game counts, weekly rate) and repeated mistakes list; verify with seeded data
+- [ ] 5.2 Settings form with field-level validation errors, success message, "future analyses only" note and read-only status (token, Stockfish, database location); verify an invalid and a valid save
 - [ ] 5.3 Add dashboard screenshots and a short usage section to `README.md`; verify images render on GitHub

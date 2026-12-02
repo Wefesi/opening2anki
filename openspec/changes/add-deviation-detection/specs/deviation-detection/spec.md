@@ -61,11 +61,11 @@ The system SHALL compute the centipawn loss of each judged user move relative to
 - **THEN** the outcome is `bad_deviation` at the 9th move with reference source `engine`
 
 #### Scenario: Loss at threshold
-- **WHEN** the threshold is 80 and a judged move has a loss of exactly 80
+- **WHEN** the threshold is 50 and a judged move has a loss of exactly 50
 - **THEN** that move is the mistake
 
 #### Scenario: Already winning position
-- **WHEN** the best move keeps +900 for the user, the played move only +600, and the threshold is 80
+- **WHEN** the best move keeps +900 for the user, the played move only +600, and the threshold is 50
 - **THEN** that move is the mistake
 
 #### Scenario: Not punishing an opponent blunder
@@ -80,14 +80,14 @@ When no judged user move reaches the threshold within the opening window, the ou
 - **THEN** the outcome is `no_mistake` and no mistake is reported
 
 ### Requirement: Two-stage evaluation
-The system SHALL first judge a non-book user move at the configured quick-check depth (default 10). Only when the quick loss is at least the configured deep-check minimum (default 50 centipawns) SHALL the move be judged again at the configured engine depth (default 18), and only the deep result SHALL decide whether the move is a mistake.
+The system SHALL first judge a non-book user move at the configured quick-check depth (default 10). Only when the quick loss is at least the configured deep-check minimum (default 30 centipawns) SHALL the move be judged again at the configured engine depth (default 18), and only the deep result SHALL decide whether the move is a mistake.
 
 #### Scenario: Clearly fine move
 - **WHEN** the quick check reports a loss of 10
 - **THEN** no full-depth evaluation is run for that move and the move is not a mistake
 
 #### Scenario: Quick check close to threshold, deep check fine
-- **WHEN** the quick check reports a loss of 90 and the full-depth check reports 40
+- **WHEN** the quick check reports a loss of 60 and the full-depth check reports 40 with a threshold of 50
 - **THEN** the move is not a mistake
 
 ### Requirement: Theory exit
@@ -102,7 +102,11 @@ The system SHALL record the ply of the first user move that was judged without b
 - **THEN** the theory exit is ply 9 by the user
 
 ### Requirement: Mistake details
-A `bad_deviation` result SHALL contain the position before the mistake, the played and the reference move in standard notation, the reference source (`book` or `engine`), the ply, the centipawn loss, the evaluations of the reference and the played move, and the master statistics of the position (empty in engine mode).
+A `bad_deviation` result SHALL contain the position before the mistake, the played and the reference move in standard notation, the reference source (`book` or `engine`), the ply, the centipawn loss, the evaluations of the reference and the played move, the other evaluated moves whose loss is below the threshold (also fine), and the master statistics of the position (empty in engine mode).
+
+#### Scenario: Alternative good move
+- **WHEN** the reference is `Nf3`, the book move `c4` loses 5 centipawns against it, the user's move loses 120, and the threshold is 50
+- **THEN** the mistake lists `c4` as also fine
 
 #### Scenario: Playing as Black
 - **WHEN** the user plays Black and the mistake is the user's 5th move

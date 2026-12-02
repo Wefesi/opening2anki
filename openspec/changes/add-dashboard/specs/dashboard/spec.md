@@ -67,21 +67,32 @@ The game detail view SHALL show the board from the user's perspective at the pos
 - **THEN** the view states that no mistake was found in the opening and marks the theory exit if there is one
 
 ### Requirement: Mistake details in the game view
-For a game with a mistake the detail view SHALL show whether the correct move comes from master theory or Stockfish, the centipawn loss and evaluations, the master move statistics when available, the number of games with the same mistake, and a link to the original game.
+For a game with a mistake the detail view SHALL show whether the correct move comes from master theory or Stockfish, the moves that would also have been fine, the centipawn loss and evaluations, the master move statistics when available, the number of games with the same mistake, and a link to the original game.
 
 #### Scenario: Repeated engine-mode mistake
 - **WHEN** the user opens a game whose engine-mode mistake also occurred in 2 other games
 - **THEN** the view shows that the answer comes from Stockfish, the loss and evaluations, no master statistics, a repeat count of 3 and the link to the game
 
+### Requirement: Dismiss mistake
+The game detail view SHALL offer a "Dismiss mistake" button for a game with a mistake and a "Restore" button for a dismissed one. After dismissing a card that is already in Anki the view SHALL tell the user to delete or suspend the note in Anki.
+
+#### Scenario: Dismiss a false positive
+- **WHEN** the user clicks "Dismiss mistake" on a game whose card is already in Anki
+- **THEN** the mistake is shown as dismissed, the statistics no longer count it, and a hint explains how to remove the note in Anki
+
 ### Requirement: Statistics page
-The Statistics page SHALL show a chart of bad deviations per opening, a chart of the weekly deviation rate and a list of the most repeated mistakes linking to their games.
+The Statistics page SHALL show a chart of the mistake rate per opening (openings with at least 3 games, highest rate first, with game counts), a chart of the weekly mistake rate and a list of the most repeated mistakes linking to their games.
+
+#### Scenario: Mistake rate per opening
+- **WHEN** the Sicilian has 10 games with 4 mistakes
+- **THEN** the chart shows the Sicilian with 40 % and 10 games
 
 #### Scenario: Repeated mistakes list
 - **WHEN** a mistake occurred in 3 games
 - **THEN** it appears in the repeated mistakes list with count 3
 
 ### Requirement: Settings page
-The Settings page SHALL allow editing all user settings, SHALL show validation errors next to the affected fields without saving, SHALL confirm a successful save, SHALL state that changes only affect future analyses, and SHALL show read-only whether a Lichess token is configured and whether Stockfish was found.
+The Settings page SHALL allow editing all user settings, SHALL show validation errors next to the affected fields without saving, SHALL confirm a successful save, SHALL state that changes only affect future analyses, and SHALL show read-only whether a Lichess token is configured, whether Stockfish was found, and where the database is stored.
 
 #### Scenario: Invalid threshold
 - **WHEN** the user enters 0 as deviation threshold and saves

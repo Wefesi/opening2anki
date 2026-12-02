@@ -5,7 +5,7 @@
 - [ ] 1.1 Implement `compute_card_hash` (normalised FEN + correct UCI + type); verify stability tests incl. different move counters
 - [ ] 1.2 Implement expected-answer formatting (strip `+`/`#`, keep `x`, disambiguation, castling, promotion); verify a table-driven unit test
 - [ ] 1.3 Implement front/back SVG rendering (orientation, last opponent move, green/red arrows) and deterministic media file names; verify snapshot-style tests on the SVG strings
-- [ ] 1.4 Implement field building (side to move, hint, loss/"mate", evals, reference source text, opening, master stats HTML top 5 only in book mode, game info/link) and tags incl. `o2a::source::*`; verify field and tag tests for a White and a Black example
+- [ ] 1.4 Implement field building (side to move, hint, loss/"mate", evals, reference source text, also-fine list, opening, master stats HTML top 5 only in book mode, game info/link) and tags incl. `o2a::source::*`; verify field and tag tests for a White and a Black example
 - [ ] 1.5 Rewrite `anki/note_type.json` (fields with `CardId` first, front with `{{type:Answer}}`, back template, mobile-friendly CSS); verify by importing it in a test via the generator and by a manual check on Anki Desktop and AnkiDroid
 
 ## 2. AnkiConnect client
@@ -13,7 +13,7 @@
 - [ ] 2.1 Implement `invoke()` with error mapping and `ping()`; verify mocked tests for success, AnkiConnect error and connection refused
 - [ ] 2.2 Implement `ensure_deck`, `ensure_note_type` (create only when missing); verify mocked tests that no modify actions are sent for existing ones
 - [ ] 2.3 Implement `store_media` and `add_note` with tags and `allowDuplicate: false`, plus duplicate recovery via `findNotes`; verify mocked tests incl. the duplicate path
-- [ ] 2.4 Implement `push_pending` (per-card isolation, error recording); verify a test with three pending cards where one fails
+- [ ] 2.4 Implement `push_pending` (per-card isolation, error recording, dismissed cards skipped); verify a test with three pending cards where one fails and one dismissed card that is never sent
 
 ## 3. Processing pipeline
 

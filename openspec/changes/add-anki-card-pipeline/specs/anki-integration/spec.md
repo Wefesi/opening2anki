@@ -45,6 +45,13 @@ Cards that could not be added SHALL remain pending and SHALL be pushed automatic
 - **WHEN** one of three pending cards is rejected by Anki
 - **THEN** the other two are added and the rejected card remains pending with its error
 
+### Requirement: Dismissed cards are not pushed
+A card dismissed as a false positive MUST NOT be added to Anki, also when it is still pending. Dismissing a card that is already in Anki MUST NOT change or delete the note.
+
+#### Scenario: Pending card dismissed
+- **WHEN** one of two pending cards is dismissed and a push runs
+- **THEN** only the other card is added to Anki
+
 ### Requirement: Existing note recovery
 When Anki reports that a pending card already exists as a note, the system SHALL link the card to that note instead of creating a duplicate.
 

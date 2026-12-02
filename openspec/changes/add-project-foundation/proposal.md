@@ -13,6 +13,10 @@ The repository contains only placeholders and a reference SQL schema; every late
 - Extend the game record with the analysis outcome (`opening_outcome`), where theory ended (`theory_exit_ply`, `theory_exit_by`), the ply of the user's first mistake (`mistake_ply`) and a link to the card it produced or repeated (`card_mapping_id`).
 - Store on each card whether its reference move came from master theory or from the engine (`reference_source`).
 - Add an `engine_cache` table for persistent engine evaluations.
+- Store the ECO code next to the normalised opening name of each game.
+- Allow a mistake (card) to be dismissed as a false positive and restored again.
+- Store the database by default in the per-user application data folder instead of the working directory.
+- Default deviation threshold 50 centipawns (about Lichess' inaccuracy level) with a deep-check minimum of 30.
 - Track whether a card is still pending upload to Anki.
 - **BREAKING** (reference schema only): drop the optional `repertoires` / `repertoire_entries` tables and the `repertoire_deviation` card type; personal repertoires are out of scope for v1.
 - Remove repertoire placeholders (`importer/repertoire_loader.py`, `RepertoireBrowser.tsx`, `RepertoireTree.tsx`) and the scheduler mention from the docs.
@@ -32,4 +36,4 @@ The repository contains only placeholders and a reference SQL schema; every late
 
 - Code: `backend/opening2anki/{config.py,db/models.py,db/session.py,db/schema.sql}`, `backend/pyproject.toml`, `backend/.env.example`, `backend/tests/test_db.py`, `backend/tests/test_config.py`.
 - Repo: `LICENSE`, `README.md`, `docs/db_schema.md`, `docs/project_overview.md`, `frontend/package.json`, `anki/note_type.json`, `.github/workflows/ci.yml`.
-- Dependencies: `sqlmodel`, `pydantic-settings`; dev: `pytest`, `ruff`.
+- Dependencies: `sqlmodel`, `pydantic-settings`, `platformdirs`; dev: `pytest`, `ruff`.

@@ -8,7 +8,8 @@
 ## 2. PGN importer
 
 - [ ] 2.1 Implement `parse_pgn_string` / `parse_pgn_file` (multi-game, per-game error skip, UTF-8 with cp1252 fallback); verify tests for multi-game, malformed and cp1252 fixtures
-- [ ] 2.2 Implement `extract_metadata` (players, opponent, result, played_at, opening name, site URL, raw time control); verify a test on a Lichess and a Chess.com PGN header set
+- [ ] 2.2a Vendor the Lichess `chess-openings` TSV files (with CC0 note) as package data and implement the position-based classifier; verify tests: Giuoco Piano from Lichess- and Chess.com-style PGNs give the same name/ECO, a transposition, and "Unknown opening"
+- [ ] 2.2 Implement `extract_metadata` (players, opponent, result, played_at, site URL, raw time control; opening via the classifier); verify a test on a Lichess and a Chess.com PGN header set
 - [ ] 2.3 Implement `determine_user_color` with explicit-colour override; verify tests for match as White, match as Black (case-insensitive), override, and `unknown_color`
 - [ ] 2.4 Implement time-control categorisation (platform category passthrough, Lichess formula for manual games, `-` and missing header); verify boundary tests (29 s, 179 s, 479 s, 1499 s, 1500 s)
 - [ ] 2.5 Implement eligibility checks with ordered skip reasons; verify one test per reason and the manual-import exemptions

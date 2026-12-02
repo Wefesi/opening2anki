@@ -11,11 +11,22 @@ The system SHALL read bootstrap settings (database URL, Stockfish path, engine t
 
 #### Scenario: No .env file present
 - **WHEN** the application starts without a `.env` file and without related environment variables
-- **THEN** the database URL defaults to a local `opening2anki.db` file and the AnkiConnect URL defaults to `http://localhost:8765`
+- **THEN** the database is the file `opening2anki.db` in the user's application data folder (on Windows `%APPDATA%\opening2anki\`) and the AnkiConnect URL defaults to `http://localhost:8765`
 
 #### Scenario: Value overridden in .env
 - **WHEN** `.env` sets `ANKICONNECT_URL=http://127.0.0.1:9999`
 - **THEN** the application uses `http://127.0.0.1:9999` for AnkiConnect
+
+### Requirement: Default data location
+Without an explicit database URL the system SHALL store its database in the per-user application data folder of the operating system and SHALL create that folder if needed, independent of the directory the application was started from. The effective database location SHALL be available as read-only information.
+
+#### Scenario: Started from different folders
+- **WHEN** the application is started once from the repository folder and once via a start file from another working directory
+- **THEN** both starts use the same database
+
+#### Scenario: Explicit database URL
+- **WHEN** `DATABASE_URL` points to `D:/chess/o2a.db`
+- **THEN** that file is used and reported as the database location
 
 ### Requirement: Secrets are never exposed
 The Lichess API token SHALL only be read from the environment or `.env`. It MUST NOT be stored in the database, returned by any API response, shown in the UI, or written to logs.
@@ -25,7 +36,7 @@ The Lichess API token SHALL only be read from the environment or `.env`. It MUST
 - **THEN** the response only states that a token is configured and does not contain the token value
 
 ### Requirement: User settings with defaults
-The system SHALL persist user-tunable settings in the database with these defaults: deviation threshold 80 centipawns, engine depth 18, minimum master games 10, maximum opening ply 30, quick-check depth 10, deep-check minimum loss 50 centipawns, Anki deck name "opening2anki", analysed time controls rapid and classical, initial sync size 20 games, and no platform usernames.
+The system SHALL persist user-tunable settings in the database with these defaults: deviation threshold 50 centipawns, engine depth 18, minimum master games 10, maximum opening ply 30, quick-check depth 10, deep-check minimum loss 30 centipawns, Anki deck name "opening2anki", analysed time controls rapid and classical, initial sync size 20 games, and no platform usernames.
 
 #### Scenario: First start
 - **WHEN** the application starts with an empty database
@@ -58,5 +69,5 @@ The system SHALL reject an update to user settings that contains an invalid valu
 A change to user settings SHALL affect only games analysed after the change. Already analysed games, their outcomes and existing cards MUST NOT be changed.
 
 #### Scenario: Threshold raised after analysis
-- **WHEN** a game was analysed with outcome `bad_deviation` at threshold 80 and the threshold is then raised to 150
+- **WHEN** a game was analysed with outcome `bad_deviation` at threshold 50 and the threshold is then raised to 150
 - **THEN** that game keeps its outcome and its card

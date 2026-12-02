@@ -60,14 +60,28 @@ Every error response SHALL be JSON containing an error code, a human-readable me
 - **THEN** the response reports not reachable and 2 pending cards
 
 ### Requirement: Statistics
-The API SHALL provide an overview (games per outcome, theory exits by user and by opponent, mistakes by reference source, cards, pending cards, repeated mistakes, games with errors), statistics per opening (games, mistakes, games without mistake), a weekly series (games analysed, bad deviations, deviation rate per ISO week) and the most repeated mistakes.
+The API SHALL provide an overview (games per outcome, theory exits by user and by opponent, mistakes by reference source, cards, pending cards, repeated mistakes, games with errors), statistics per opening (games, mistakes and mistake rate, for openings with a minimum number of games), a weekly series (games analysed, bad deviations, deviation rate per ISO week) and the most repeated mistakes.
 
 #### Scenario: Weekly series
 - **WHEN** 4 games were analysed in one week, 1 of them a bad deviation
 - **THEN** the weekly statistics for that week show 4 games, 1 bad deviation and a rate of 0.25
 
+### Requirement: Mistake rate per opening
+`GET /api/stats/by-opening` SHALL return per normalised opening the number of games, mistakes and the mistake rate, SHALL omit openings with fewer games than a minimum (default 3), and SHALL sort by mistake rate, highest first.
+
+#### Scenario: Rate per opening
+- **WHEN** 10 Sicilian games contain 4 mistakes and 2 French games contain 1 mistake
+- **THEN** the response lists the Sicilian with rate 0.4 and omits the French
+
+### Requirement: Dismiss and restore mistakes
+`POST /api/cards/{id}/dismiss` SHALL mark a card as dismissed and report whether a note for it already exists in Anki; `POST /api/cards/{id}/restore` SHALL undo it. Dismissed cards SHALL be counted as no mistake in all statistics.
+
+#### Scenario: Dismiss a card already in Anki
+- **WHEN** a card whose note exists in Anki is dismissed
+- **THEN** the response confirms the dismissal and states that the note must be deleted or suspended in Anki manually
+
 ### Requirement: Settings endpoints
-`GET /api/settings` SHALL return all user settings and read-only status information (whether a Lichess token is configured, whether Stockfish was found). `PUT /api/settings` SHALL update user settings following the configuration validation rules and return the stored settings.
+`GET /api/settings` SHALL return all user settings and read-only status information (whether a Lichess token is configured, whether Stockfish was found, the database location). `PUT /api/settings` SHALL update user settings following the configuration validation rules and return the stored settings.
 
 #### Scenario: Invalid update
 - **WHEN** `PUT /api/settings` sets the engine depth to 99

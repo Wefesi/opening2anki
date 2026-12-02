@@ -12,6 +12,7 @@ This is the core rule of opening2anki: find the user's first real mistake in the
 - Engine mode: the move is compared with Stockfish's best move.
 - The first user move whose centipawn loss reaches the threshold is the mistake (regardless of the absolute evaluation); the search stops there. Moves below the threshold do not stop the search.
 - Two-stage evaluation to keep runtime low: a quick shallow check per move, the full-depth check only when the quick check is close to the threshold.
+- Collect the moves that would also have been fine (loss below the threshold) for the card's back side.
 - Record where theory ended (ply, and whether the user or the opponent caused it) and, for a mistake, whether the reference came from the book or the engine.
 - Report progress per analysed move to the processing run.
 

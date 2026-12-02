@@ -21,11 +21,22 @@ The system SHALL read PGN files as UTF-8 and SHALL fall back to Windows-1252 whe
 - **THEN** the game is stored and the player name contains "ü"
 
 ### Requirement: Game metadata extraction
-For each game the system SHALL store the players, the opponent, the user's colour, the result, the time the game was played, the time-control category, the opening name (when present), a link to the game (when present) and the full PGN.
+For each game the system SHALL store the players, the opponent, the user's colour, the result, the time the game was played, the time-control category, the opening name and ECO code, a link to the game (when present) and the full PGN.
 
 #### Scenario: Lichess PGN
 - **WHEN** a Lichess PGN with headers `Site`, `White`, `Black`, `Result`, `UTCDate`, `UTCTime`, `TimeControl` and `Opening` is imported
-- **THEN** the stored game contains the game link, both players, the result, the played timestamp, the time-control category and the opening name
+- **THEN** the stored game contains the game link, both players, the result, the played timestamp and the time-control category
+
+### Requirement: Uniform opening classification
+The system SHALL determine the opening name and ECO code of every game from its moves, using the deepest position of the game within the opening window that is listed in the bundled Lichess opening catalogue, independent of the source platform and of any opening headers in the PGN. A game without any listed position SHALL get the name "Unknown opening".
+
+#### Scenario: Same opening from two platforms
+- **WHEN** the same Giuoco Piano move sequence is imported once from Lichess and once from Chess.com with different opening headers
+- **THEN** both games get the same opening name and ECO code
+
+#### Scenario: Transposition
+- **WHEN** a game reaches a catalogued position by a different move order than the catalogue line
+- **THEN** the game gets that position's opening name
 
 ### Requirement: User colour detection
 The system SHALL determine the user's colour by comparing the `White` and `Black` headers case-insensitively with the configured platform usernames. An explicitly supplied colour SHALL take precedence. A game where the colour cannot be determined SHALL be skipped with reason `unknown_color`.
