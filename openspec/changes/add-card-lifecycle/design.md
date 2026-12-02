@@ -26,7 +26,7 @@ For each card visit of a processed game (incl. the card event itself when it is 
 Correct: streak + 1; at `mastery_streak` -> `learned` (+ `learned_at`). Wrong: streak = 0; if `learned` -> `relapsed`, status `active`, `relapse_count` + 1. Dismissed cards are ignored. Visits are processed in game order inside the game's transaction.
 
 ### Anki reconcile
-After pushing (pending cards with status `active` only): learned & not suspended -> `findCards "CardId:<hash>"` -> `suspend`; active & suspended -> `unsuspend`. Success updates `anki_suspended` and logs events. Never-pushed learned cards are not pushed. Suspension does not touch review history or intervals.
+Implemented as `AnkiTarget.apply_status` (card target interface from `add-anki-integration`). After pushing (pending cards with status `active` only): learned & not suspended -> `findCards "CardId:<hash>"` -> `suspend`; active & suspended -> `unsuspend`. Success updates `anki_suspended` and logs events. Never-pushed learned cards are not pushed. Suspension does not touch review history or intervals.
 
 ### Dismiss / restore
 `dismiss(card_id)` sets status `dismissed` + `dismissed_at`, logs `dismissed`; reports whether an Anki note exists (the user deletes/suspends it manually). `restore` sets `active`, streak 0, logs `restored`; a never-pushed card becomes pending again. Card creation for a dismissed identity only links the game.

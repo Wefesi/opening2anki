@@ -35,6 +35,17 @@ All dashboard pages SHALL follow the project's visual style guide (`docs/design.
 - **WHEN** a change introduces a gradient utility or a raw colour value in a component
 - **THEN** the frontend CI style check fails
 
+### Requirement: Setup checklist
+The first-start setup SHALL begin with a checklist of the setup prerequisites (Stockfish, Anki running, AnkiConnect, Masters database access, Lichess token, platform usernames) showing for each whether it is fulfilled and, if not, what to do. The checklist SHALL be re-checkable without reloading and SHALL also be reachable later from the Settings page. Missing optional items SHALL NOT block the setup.
+
+#### Scenario: AnkiConnect missing
+- **WHEN** a new user opens the dashboard with Anki running but without the AnkiConnect add-on
+- **THEN** the checklist marks AnkiConnect as missing with the add-on code and installation steps, and after installing and clicking "Check again" it is marked fulfilled
+
+#### Scenario: Optional token missing
+- **WHEN** no Lichess token is configured but the Masters database is reachable
+- **THEN** the token item is shown as optional and the user can continue
+
 ### Requirement: First-start setup
 As long as no first sync has happened, the dashboard SHALL show a setup step that asks for the Lichess and Chess.com usernames and how many of the most recent games to analyse (0, 20, 50 or a custom number, default 20), shows an estimated duration based on the number of games, explains that 0 starts with future games only, saves the choices and starts the first sync in the background.
 

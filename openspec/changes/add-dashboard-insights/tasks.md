@@ -2,7 +2,7 @@
 
 ## 1. Games
 
-- [ ] 1.1 Add `react-chessboard`; paginated games table with outcome/card badges and filters (colour, time control, outcome, theory exit by, card); verify each filter against the API response
+- [ ] 1.1 Add the shared board package (`file:../board`) and a React wrapper component; paginated games table with outcome/card badges and filters (colour, time control, outcome, theory exit by, card); verify each filter against the API response
 - [ ] 1.2 PGN upload dialog with colour selection and summaries; verify uploading `examples/sample_games.pgn`
 
 ## 2. Game detail

@@ -40,6 +40,7 @@ All errors: `{"error": {"code": "<snake_case>", "message": "...", "details": {..
 | GET | `/api/stats/mastery` | cards per status, learned per week (cumulative series), average days and games until learned, relapses, inaccuracies recorded, habits detected |
 | POST | `/api/cards/{id}/dismiss` | mark as false positive; response says whether a note already exists in Anki (user must delete/suspend it there) |
 | POST | `/api/cards/{id}/restore` | undo dismiss; a never-pushed card becomes pending again |
+| GET | `/api/setup/checks` | list of setup checks, each `{id, ok, detail, help}`: `stockfish` (found, version), `anki` (reachable), `ankiconnect` (version >= 6), `masters_api` (reachable with the current token), `lichess_token` (configured, optional), `usernames` (at least one set); `help` is a short instruction with a link to the README section |
 | GET | `/api/settings` | user settings + read-only `lichess_token_configured`, `stockfish_found`, `ankiconnect_url`, `database_path`, `first_sync_done` (any sync cursor exists), `estimated_seconds_per_game` (average `analysis_ms` of the last 50 games, default 15 s before any measurement) |
 | PUT | `/api/settings` | partial update, validation per configuration spec, 422 with field errors |
 

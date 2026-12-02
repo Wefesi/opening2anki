@@ -98,6 +98,13 @@ The API SHALL provide an overview (games per outcome, card events by trigger, ca
 - **WHEN** a card whose note exists in Anki is dismissed
 - **THEN** the response confirms the dismissal and states that the note must be deleted or suspended in Anki manually
 
+### Requirement: Setup checks
+`GET /api/setup/checks` SHALL report for each setup prerequisite (Stockfish, Anki running, AnkiConnect, Masters database access, Lichess token, platform usernames) whether it is fulfilled, a short detail and an instruction how to fix it.
+
+#### Scenario: Anki not running
+- **WHEN** the checks are requested while Stockfish is installed and Anki is closed
+- **THEN** the Stockfish check is fulfilled with its version and the Anki check is not fulfilled with an instruction to start Anki
+
 ### Requirement: First-run information
 `GET /api/settings` SHALL report that the first sync has not happened yet as long as no platform account has been synced, and SHALL estimate the analysis time per game from previous analyses or a default of 15 seconds.
 

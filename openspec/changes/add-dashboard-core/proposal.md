@@ -11,7 +11,7 @@ Order: change 13 of 16. Depends on `add-rest-api`.
 - Apply the binding visual style guide `docs/design.md` (printed chess opening book: serif typography, paper and ink colours, board colours as accents, fine rules instead of shadows, explicit list of generic "AI look" patterns to avoid), extended here with the dashboard specifics before any page is built.
 - Light and dark mode, switchable in the header, remembered per browser, defaulting to the system preference.
 - React + Vite + TypeScript + Tailwind single-page app with navigation for Overview, Games, Statistics and Settings (Games and Statistics as stubs here); English UI.
-- First-start setup: usernames, how many recent games to analyse (0 / 20 / 50 / custom) with an estimated duration, then the first sync starts in the background.
+- First-start setup: a checklist of the prerequisites (Stockfish, Anki, AnkiConnect, Masters access, token, usernames) with live checks and fix instructions, then usernames, how many recent games to analyse (0 / 20 / 50 / custom) with an estimated duration, then the first sync starts in the background.
 - Overview: sync button with live progress ("Analysing 12/20"), Anki status, pending cards with push button, last sync summary, key figures.
 - Settings page: form for user settings with validation feedback and read-only environment status.
 - Consistent error display when the backend is unreachable.

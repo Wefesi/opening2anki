@@ -16,6 +16,9 @@ See proposal.md. After `setup-project-tooling` the package `opening2anki` exists
 
 ## Decisions
 
+### No global single-user state (prepared for a future multi-user version)
+Database sessions and user settings are always passed in (FastAPI dependencies, function parameters, a settings snapshot object), never read from module-level globals or singletons. Only the bootstrap settings (`get_settings()`) are process-wide. A later `user_id` can then be added by migration and threaded through the same parameters without restructuring.
+
 ### Two-tier configuration
 - **Bootstrap settings** (`pydantic-settings`, read from environment and `backend/.env`): `DATABASE_URL`, `STOCKFISH_PATH`, `ENGINE_THREADS`, `ENGINE_HASH_MB`, `ANKICONNECT_URL`, `LICHESS_API_TOKEN`. Changing them requires a restart. They are never written by the app.
 - **User settings** (table `settings`, key -> JSON value): `lichess_username`, `chesscom_username`, `mistake_threshold_cp` (50), `inaccuracy_threshold_cp` (30), `habit_repeat_count` (2), `mastery_streak` (3), `quick_check_depth` (12), `engine_depth` (18), `verify_depth` (22), `verify_margin_cp` (15), `min_master_games` (10), `max_opening_ply` (30), `anki_deck_name` ("opening2anki"), `time_controls` (["rapid","classical"]), `initial_sync_games` (20).

@@ -18,7 +18,7 @@ See proposal.md. Built on the frame, API client and react-query setup of `add-da
 All views follow `docs/design.md` (from `add-dashboard-core`) in light and dark mode: game detail laid out like a book page (diagram + annotated move list), arrows and markers in the semantic colour tokens, charts in the palette tokens with hairline axes and no gradients.
 
 ### Board
-`react-chessboard` in read-only mode with custom arrows (green correct, red played), oriented to the user's colour; stepping through the move list moves the board. Alternative (render backend SVG) rejected: the detail view needs interactive stepping.
+The shared board module `board/` (created in `add-card-generation`, imported as a local package `"o2a-board": "file:../board"`) in read-only mode, wrapped in a thin React component: arrows (green correct, red played), oriented to the user's colour; stepping through the move list calls `setPosition`. Same look as on the Anki cards and ready for a future own trainer (interactive mode). Alternatives rejected: `react-chessboard` (second board implementation with a different look), backend SVG (no stepping).
 
 ### Move list markers
 Theory exit (grey marker), inaccuracies (yellow, with loss), card event (red for mistake, orange for habit). Clicking a marker jumps the board to the position before that move.

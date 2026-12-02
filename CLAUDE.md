@@ -19,7 +19,7 @@ It is shared as an open-source GitHub project: every user installs it locally an
 - `backend/opening2anki/pipeline.py` - processing run
 - `backend/opening2anki/sync/` - Lichess / Chess.com clients, sync service
 - `backend/opening2anki/api/`, `main.py`, `cli.py` - REST API, app, command line
-- `anki/board/` - interactive card board (framework-free TypeScript, bundled to `anki/media/_o2a_board.js`)
+- `board/` - shared chess board module (framework-free TypeScript): interactive board on the Anki cards (bundled to `anki/media/_o2a_board.js`) and read-only board in the dashboard
 - `frontend/` - React dashboard
 
 Details per module are in the corresponding change's `design.md`.
@@ -70,8 +70,8 @@ uv add <pkg> / uv add --dev <pkg>   # add dependencies; commit pyproject.toml + 
 # Frontend (from phase 8 on)
 cd frontend && npm ci && npm run lint && npm run lint:style && npm run typecheck && npm run test -- --coverage && npm run build
 
-# Anki card board (from add-card-generation on); commit the rebuilt bundle in anki/media/
-cd anki/board && npm ci && npm test && npm run build
+# Shared board module (from add-card-generation on); commit the rebuilt bundle in anki/media/
+cd board && npm ci && npm test && npm run build
 
 # End-to-end (from add-dashboard-core on; needs Stockfish)
 cd e2e && npm ci && npx playwright install chromium firefox && npm run e2e
@@ -95,6 +95,7 @@ Before every commit: `uv run ruff check`, `uv run ruff format --check` and `uv r
 - **Tests with every task**: each task lands its own tests; CI enforces coverage (backend 85 % total / 90 % of changed lines, frontend 70 % / 80 %) and runs Playwright E2E tests (Chromium + Firefox, visual baselines and axe checks in light and dark mode); network (Lichess, Chess.com, AnkiConnect) is mocked; Stockfish-dependent tests use the skip marker.
 - **Visual design**: all UI and card styling follows `docs/design.md` (printed chess opening book look, light and dark mode, no generic "AI look": no gradients, glassmorphism, emoji decoration, soft-shadow card grids or unmodified component-library defaults). Only the colour tokens and fonts defined there are used; the frontend CI style check enforces the mechanical rules.
 - **User-facing text** (UI, card texts, README, docs): follows the writing rules in `docs/design.md` (short, factual, no marketing language or typical AI phrasing).
+- **Extensibility (future own trainer / hosted multi-user version)**: cards reach Anki only through the `CardTarget` interface (v1: `AnkiTarget`); DB sessions and user settings are always passed in (dependencies, parameters, settings snapshot), never module-level globals; the dashboard uses the shared `board/` module, no second board implementation.
 - **Database access only through SQLModel** classes in `backend/opening2anki/db/models.py`; they are the single schema definition. No raw SQL in application code, no hand-written schema file.
 - **Every model change ships with an Alembic migration** (`cd backend && uv run alembic revision --autogenerate -m "..."`, review the generated file, SQLite batch mode is enabled) and an updated `docs/db_schema.md`. Tests fail if the migrations or the docs do not match the models. The app applies migrations automatically on start (after backing up the DB file).
 

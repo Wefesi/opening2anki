@@ -22,7 +22,7 @@ See proposal.md. The detector is pure and needs two lookups (`inaccuracy_count`,
    b. store inaccuracies;
    c. card event: compute hash; create the card (pending, trigger, reference source, also-fine) if absent, else link the game (repeat); set `games.card_mapping_id`;
    d. store outcome, theory exit, event ply/trigger, `analysis_ms`, `processed_at`; clear `last_error`. On error: roll back, store `last_error`, leave unprocessed, continue.
-3. Push pending cards (if Anki reachable).
+3. Push pending cards through the configured card targets (`CardTarget`; v1: Anki only).
 4. Return a `RunSummary`.
 Extension point: a list of per-game hooks called after step 2c with the detection result (used by the card lifecycle change for card visits).
 

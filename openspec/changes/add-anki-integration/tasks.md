@@ -10,4 +10,5 @@
 ## 2. Push
 
 - [ ] 2.1 Implement `push_pending` (per-card isolation, error recording, note id stored, push summary); verify a test with three pending cards where one fails, and that no modifying action other than `addNote`/`storeMediaFile` (own files only)/`createDeck`/`createModel`/`modelFieldAdd` is ever sent
-- [ ] 2.2 Manual check against a real Anki: push two generated cards, close Anki, create a third (stays pending), reopen and push; verify no duplicates and correct display on Anki Desktop and AnkiDroid
+- [ ] 2.2 Define the `CardTarget` interface and implement `AnkiTarget` on top of the client; verify the pipeline-facing tests use only the interface (fake target in tests)
+- [ ] 2.3 Manual check against a real Anki: push two generated cards, close Anki, create a third (stays pending), reopen and push; verify no duplicates and correct display on Anki Desktop and AnkiDroid

@@ -24,4 +24,4 @@ Order: change 14 of 16. Depends on `add-dashboard-core`, `add-card-lifecycle`.
 ## Impact
 
 - Code: `frontend/src/pages/{Games,GameDetail,Statistics}.tsx`, components (board, move list, charts).
-- Dependencies: `react-chessboard`, `recharts`.
+- Dependencies: shared board module `board/` (local package), `recharts`.

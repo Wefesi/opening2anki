@@ -29,13 +29,14 @@
 
 ## 3. Overview and first start
 
-- [ ] 3.1 First-start setup (shown while `first_sync_done` is false): usernames, number of recent games (0/20/50/custom) with estimate from `estimated_seconds_per_game`, save settings and trigger the first sync; verify with an empty database for 0 and 20 games
-- [ ] 3.2 Sync button with disabled state, live progress (phase, games done/total) from status polling, summary display, 409 message; verify with a real sync and a double click
-- [ ] 3.3 Pending cards panel with push button and result message; verify with Anki closed and open
-- [ ] 3.4 Key figure tiles (learned cards, games per outcome, theory exits, mistakes by source, cards, repeats, errors); verify on an empty and a populated database
+- [ ] 3.1 Setup checklist (from `GET /api/setup/checks`): status per item, fix instructions with README links, "Check again", optional items non-blocking, also reachable from Settings; verify with Stockfish missing, Anki closed, AnkiConnect missing and everything fulfilled
+- [ ] 3.2 First-start setup (shown while `first_sync_done` is false): usernames, number of recent games (0/20/50/custom) with estimate from `estimated_seconds_per_game`, save settings and trigger the first sync; verify with an empty database for 0 and 20 games
+- [ ] 3.3 Sync button with disabled state, live progress (phase, games done/total) from status polling, summary display, 409 message; verify with a real sync and a double click
+- [ ] 3.4 Pending cards panel with push button and result message; verify with Anki closed and open
+- [ ] 3.5 Key figure tiles (learned cards, games per outcome, theory exits, mistakes by source, cards, repeats, errors); verify on an empty and a populated database
 
 ## 4. Settings
 
 - [ ] 4.1 Settings form with field-level validation errors, success message, "future analyses only" note and read-only status (token, Stockfish, database location); verify an invalid and a valid save
 - [ ] 4.2 Check all user-facing texts against the writing rules and every page against `docs/design.md` in both modes; verify via the visual baselines of task 4.3 reviewed in the PR
-- [ ] 4.3 E2E journeys for this change: first start (0 and 20 games, progress counts up), light/dark switch persists after reload and follows the OS preference on first visit, settings validation error and successful save, Anki unreachable -> pending cards and push message; visual baselines and axe checks for Overview, first start and Settings in light and dark mode; verify green in Chromium and Firefox in CI
+- [ ] 4.3 E2E journeys for this change: setup checklist (Anki unreachable -> fix hint, then reachable), first start (0 and 20 games, progress counts up), light/dark switch persists after reload and follows the OS preference on first visit, settings validation error and successful save, Anki unreachable -> pending cards and push message; visual baselines and axe checks for Overview, first start and Settings in light and dark mode; verify green in Chromium and Firefox in CI
