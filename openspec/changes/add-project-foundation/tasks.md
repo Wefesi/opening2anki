@@ -21,10 +21,10 @@
 
 ## 4. Persistence
 
-- [ ] 4.1 Implement SQLModel entities `Game`, `OpeningCache`, `CardMapping`, `SyncState`, `Setting` per design.md; verify `SQLModel.metadata.create_all` on a temp DB creates all five tables
+- [ ] 4.1 Implement SQLModel entities `Game`, `OpeningCache`, `EngineCache`, `CardMapping`, `SyncState`, `Setting` per design.md; verify `SQLModel.metadata.create_all` on a temp DB creates all six tables
 - [ ] 4.2 Implement `session.py`: engine from `DATABASE_URL`, `PRAGMA foreign_keys=ON` and `journal_mode=WAL` listener, `get_session()` generator, idempotent `init_db()` including settings seeding; verify a test reading both PRAGMAs and running `init_db()` twice
-- [ ] 4.3 Write `tests/test_db.py`: game round trip, duplicate `(source, external_id)` raises `IntegrityError`, duplicate `card_hash` raises, two games linking one card, deleting the source game nulls `source_game_id`, duplicate sync cursor raises; verify `pytest` passes
-- [ ] 4.4 Update `schema.sql` and `docs/db_schema.md` to the final model (new game columns, `settings` table, no repertoire tables) and add a test comparing table/column names of `schema.sql` with `SQLModel.metadata`; verify the test passes and fails when a column is removed from `schema.sql`
+- [ ] 4.3 Write `tests/test_db.py`: game round trip, duplicate `(source, external_id)` raises `IntegrityError`, duplicate `card_hash` raises, two games linking one card, deleting the source game nulls `source_game_id`, duplicate sync cursor raises, duplicate engine cache key raises; verify `pytest` passes
+- [ ] 4.4 Update `schema.sql` and `docs/db_schema.md` to the final model (new game and card columns, `settings` and `engine_cache` tables, no repertoire tables) and add a test comparing table/column names of `schema.sql` with `SQLModel.metadata`; verify the test passes and fails when a column is removed from `schema.sql`
 
 ## 5. Continuous integration
 

@@ -21,11 +21,11 @@ Every page SHALL show whether Anki is reachable and how many cards are pending.
 - **THEN** the indicator shows Anki as not reachable and 2 pending cards
 
 ### Requirement: Sync from the overview
-The Overview page SHALL offer a sync button. While a sync runs the button SHALL be disabled and show progress; when it finishes the page SHALL show the sync summary. A rejected start (sync already running) SHALL be shown as a message.
+The Overview page SHALL offer a sync button. While a sync runs the button SHALL be disabled and the page SHALL show the current phase and the number of games analysed out of the total, updated at least every few seconds; when it finishes the page SHALL show the sync summary. A rejected start (sync already running) SHALL be shown as a message.
 
 #### Scenario: Successful sync
 - **WHEN** the user clicks "Sync now"
-- **THEN** the button is disabled until the sync finishes and the summary with new games and new cards is displayed
+- **THEN** the button is disabled until the sync finishes, the progress counts up (e.g. "Analysing 12/20"), and the summary with new games and new cards is displayed
 
 ### Requirement: Pending cards push
 The Overview page SHALL show the number of pending cards and offer a button to push them to Anki, showing the result or the reason for failure.
@@ -35,14 +35,14 @@ The Overview page SHALL show the number of pending cards and offer a button to p
 - **THEN** a message states that Anki is not reachable and the pending count is unchanged
 
 ### Requirement: Overview key figures
-The Overview page SHALL show the number of analysed games per outcome, total cards, repeated mistakes and games with analysis errors.
+The Overview page SHALL show the number of analysed games per outcome, how often the user and the opponent left theory first, mistakes against master theory and against Stockfish, total cards, repeated mistakes and games with analysis errors.
 
 #### Scenario: Fresh installation
 - **WHEN** no game has been imported yet
 - **THEN** the key figures show zero and a hint explains how to configure usernames and run the first sync
 
 ### Requirement: Games list
-The Games page SHALL list games newest first with pagination, showing date, opponent, colour, time control, result, outcome and whether a card exists, and SHALL allow filtering by colour, time control, outcome and card presence.
+The Games page SHALL list games newest first with pagination, showing date, opponent, colour, time control, result, outcome and whether a card exists, and SHALL allow filtering by colour, time control, outcome, who left theory first and card presence.
 
 #### Scenario: Filter games with cards
 - **WHEN** the user selects the filter "with card"
@@ -56,15 +56,22 @@ The Games page SHALL allow uploading a PGN file with a colour selection and SHAL
 - **THEN** the summaries are displayed and the game list includes the new games
 
 ### Requirement: Game detail
-The game detail view SHALL show the board from the user's perspective at the position before the deviation with arrows for the correct and the played move, the move list with the exit ply highlighted, centipawn loss and evaluations, the master move statistics, the number of games with the same mistake, and a link to the original game. The user SHALL be able to step through the moves.
+The game detail view SHALL show the board from the user's perspective at the position before the mistake with arrows for the correct and the played move, the move list with the theory exit and the mistake marked differently, and who left theory first. The user SHALL be able to step through the moves.
 
-#### Scenario: Game with bad deviation
-- **WHEN** the user opens a game with outcome `bad_deviation`
-- **THEN** the board shows the position before the mistake with both arrows and the deviation move is highlighted in the move list
+#### Scenario: Game with mistake after the opponent left theory
+- **WHEN** the user opens a game in which the opponent left theory at ply 7 and the user's mistake is at ply 13
+- **THEN** ply 7 is marked as theory exit by the opponent, ply 13 is marked as mistake, the board shows the position before ply 13 with both arrows, and the view states that the answer comes from Stockfish
 
-#### Scenario: Game without deviation
-- **WHEN** the user opens a game with outcome `opponent_left_book`
-- **THEN** the view states that the opponent left theory first and highlights that move
+#### Scenario: Game without mistake
+- **WHEN** the user opens a game with outcome `no_mistake`
+- **THEN** the view states that no mistake was found in the opening and marks the theory exit if there is one
+
+### Requirement: Mistake details in the game view
+For a game with a mistake the detail view SHALL show whether the correct move comes from master theory or Stockfish, the centipawn loss and evaluations, the master move statistics when available, the number of games with the same mistake, and a link to the original game.
+
+#### Scenario: Repeated engine-mode mistake
+- **WHEN** the user opens a game whose engine-mode mistake also occurred in 2 other games
+- **THEN** the view shows that the answer comes from Stockfish, the loss and evaluations, no master statistics, a repeat count of 3 and the link to the game
 
 ### Requirement: Statistics page
 The Statistics page SHALL show a chart of bad deviations per opening, a chart of the weekly deviation rate and a list of the most repeated mistakes linking to their games.

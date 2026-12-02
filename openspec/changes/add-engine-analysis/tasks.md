@@ -13,3 +13,8 @@
 
 - [ ] 2.1 Implement `rank_moves(board, depth, candidates)` via `root_moves` multipv; verify `e4` ranks above `a3` from the start position
 - [ ] 2.2 Implement `centipawn_loss` and a combined evaluation of reference candidates plus the played move in one search; verify tests: equal move -> 0, better move -> 0, hanging knight -> >= 200, boundary exactly at 80
+
+## 3. Performance
+
+- [ ] 3.1 Implement `cached_search` on top of `engine_cache` (key fen+depth+moves_key, JSON value); verify tests: second identical search makes no engine call (also with a new analyzer instance), different depth or candidate set triggers a search
+- [ ] 3.2 Send `ucinewgame` only when the game changes (hash kept within a game); verify with a fake engine that the new-game signal is sent once per game

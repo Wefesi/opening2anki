@@ -5,7 +5,7 @@
 - [ ] 1.1 Implement `compute_card_hash` (normalised FEN + correct UCI + type); verify stability tests incl. different move counters
 - [ ] 1.2 Implement expected-answer formatting (strip `+`/`#`, keep `x`, disambiguation, castling, promotion); verify a table-driven unit test
 - [ ] 1.3 Implement front/back SVG rendering (orientation, last opponent move, green/red arrows) and deterministic media file names; verify snapshot-style tests on the SVG strings
-- [ ] 1.4 Implement field building (side to move, hint, loss/"mate", evals, opening, master stats HTML top 5, game info/link) and tags; verify field and tag tests for a White and a Black example
+- [ ] 1.4 Implement field building (side to move, hint, loss/"mate", evals, reference source text, opening, master stats HTML top 5 only in book mode, game info/link) and tags incl. `o2a::source::*`; verify field and tag tests for a White and a Black example
 - [ ] 1.5 Rewrite `anki/note_type.json` (fields with `CardId` first, front with `{{type:Answer}}`, back template, mobile-friendly CSS); verify by importing it in a test via the generator and by a manual check on Anki Desktop and AnkiDroid
 
 ## 2. AnkiConnect client
@@ -17,12 +17,12 @@
 
 ## 3. Processing pipeline
 
-- [ ] 3.1 Implement `process_unprocessed` with settings snapshot, single engine instance, per-game error isolation, outcome/exit ply persistence, card create-or-link and run lock; verify `test_pipeline.py` with fake provider/engine/Anki: new card, repeated mistake, failing game retried, concurrent run rejected
+- [ ] 3.1 Implement `process_unprocessed` with settings snapshot, single engine instance, per-game error isolation, outcome/theory exit/mistake ply persistence, card create-or-link incl. `reference_source`, run lock and `RunProgress`; verify `test_pipeline.py` with fake provider/engine/Anki: new card, repeated mistake, failing game retried, concurrent run rejected, progress counts
 - [ ] 3.2 Implement `RunSummary` incl. push results; verify the summary values in the pipeline tests
 
 ## 4. CLI
 
-- [ ] 4.1 Add the console script and implement `import-pgn` (with `--color`), `process`, `push-pending` and exit codes; verify `test_cli.py` with fakes for each command and exit code
+- [ ] 4.1 Add the console script and implement `import-pgn` (with `--color`), `process`, `push-pending`, progress output and exit codes; verify `test_cli.py` with fakes for each command and exit code
 - [ ] 4.2 Document the CLI usage in `README.md`; verify the documented commands match `opening2anki --help`
 
 ## 5. Milestone verification

@@ -6,13 +6,13 @@ Detected deviations only help once they become reviewable flashcards in Anki. Th
 
 ## What Changes
 
-- Card content: board image from the user's perspective with the opponent's last move, type-in answer in English SAN without check/mate signs, back side with arrows, evaluations, master statistics, opening name and game link.
+- Card content: board image from the user's perspective with the opponent's last move, type-in answer in English SAN without check/mate signs, back side with arrows, evaluations, master statistics (when available), whether the answer comes from master theory or Stockfish, opening name and game link.
 - Stable card identity (hash of position, correct move and card type) so the same mistake never creates a second card.
 - Board images stored as SVG media files in Anki (works on Desktop, AnkiDroid, AnkiMobile).
 - One deck with tags for colour, opening and time control.
 - AnkiConnect integration that only adds notes: never changes scheduling, never updates existing notes, never re-creates notes deleted in Anki.
 - Pending cards when Anki is not reachable, pushed automatically on the next run or on demand.
-- A processing run that analyses all unprocessed games, links repeated mistakes to the existing card and records outcomes.
+- A processing run that analyses all unprocessed games, links repeated mistakes to the existing card, records outcomes, theory exit and mistake ply, and reports live progress.
 - A command line: `opening2anki import-pgn`, `opening2anki process`, `opening2anki push-pending`.
 
 ## Capabilities

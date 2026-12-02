@@ -57,6 +57,17 @@ The system SHALL compute the centipawn loss of a played move relative to a refer
 - **WHEN** the played move loses a knight without compensation compared to the reference move
 - **THEN** the centipawn loss is at least 200
 
+### Requirement: Persistent evaluation cache
+The system SHALL store the result of every engine search locally, keyed by position (ignoring move counters), depth and the set of searched moves, and SHALL answer an identical later search from this store without running the engine, also after a restart.
+
+#### Scenario: Same position in two games
+- **WHEN** the same position is searched at depth 18 with the same candidate moves in two different games
+- **THEN** the engine runs only for the first game and both games get the same result
+
+#### Scenario: Different depth
+- **WHEN** a position is cached at depth 10 and is then searched at depth 18
+- **THEN** the engine runs the depth-18 search
+
 ### Requirement: Engine crash recovery
 When the engine process terminates or times out during an evaluation the system SHALL restart it once and retry. A second failure SHALL fail only the current analysis with an error.
 

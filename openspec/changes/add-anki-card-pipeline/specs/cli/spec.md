@@ -31,6 +31,13 @@ Provides an `opening2anki` command line so the core workflow (import, analyse, s
 - **WHEN** `opening2anki push-pending` runs while Anki is closed
 - **THEN** it reports that Anki is not reachable and exits with a non-zero code
 
+### Requirement: Progress output
+Commands that run a processing run SHALL print progress (games analysed out of total) while the run is active.
+
+#### Scenario: Import of a large file
+- **WHEN** `opening2anki import-pgn` analyses 20 games
+- **THEN** the output shows the advancing count of analysed games before the final summary
+
 ### Requirement: Exit codes
 Commands SHALL exit with 0 on success, 1 on a fatal error (for example missing Stockfish, unusable database, unreadable file, Anki unreachable for `push-pending`) and 2 when the run completed but some games or cards failed.
 

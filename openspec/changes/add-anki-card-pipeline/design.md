@@ -17,7 +17,7 @@ See proposal.md. Depends on phases 1-4. Anki owns scheduling; the tool is an add
 ## Decisions
 
 ### Note type "opening2anki Card"
-Fields: `CardId` (hash, first field so Anki's own duplicate check works per card), `FrontBoard`, `SideToMove`, `Answer` (expected SAN), `BackBoard`, `PlayedMove`, `CentipawnLoss`, `EvalBefore`, `EvalAfter`, `Opening`, `MasterStats`, `GameLink`, `GameInfo`. Front template contains `{{FrontBoard}}`, side to move, the hint "Type the move in SAN (e.g. Nf3, exd5, O-O)" and `{{type:Answer}}`. `CardId` is not rendered. CSS kept mobile-friendly (board max-width 100%).
+Fields: `CardId` (hash, first field so Anki's own duplicate check works per card), `FrontBoard`, `SideToMove`, `Answer` (expected SAN), `BackBoard`, `ReferenceSource` ("Answer from master theory" / "No master theory in this position - answer by Stockfish"), `PlayedMove`, `CentipawnLoss`, `EvalBefore`, `EvalAfter`, `Opening`, `MasterStats`, `GameLink`, `GameInfo`. Front template contains `{{FrontBoard}}`, side to move, the hint "Type the move in SAN (e.g. Nf3, exd5, O-O)" and `{{type:Answer}}`. `CardId` is not rendered. CSS kept mobile-friendly (board max-width 100%).
 
 ### Expected answer format
 SAN from python-chess with `+` and `#` stripped; captures (`x`), disambiguation (`Nbd2`), castling (`O-O`) and promotion (`e8=Q`) kept. English piece letters.
@@ -29,13 +29,15 @@ SAN from python-chess with `+` and `#` stripped; captures (`x`), disambiguation 
 `sha256(normalised_fen + correct_uci + "opening_deviation")`. Normalised FEN = without move counters (same as cache key).
 
 ### Tags
-`opening2anki`, `o2a::color::white|black`, `o2a::opening::<Opening_Name_With_Underscores>`, `o2a::tc::rapid|classical|...`. Tags reflect the first game that produced the card; they are not updated for repeats.
+`opening2anki`, `o2a::color::white|black`, `o2a::opening::<Opening_Name_With_Underscores>`, `o2a::tc::rapid|classical|...`, `o2a::source::book|engine`. Tags reflect the first game that produced the card; they are not updated for repeats.
 
 ### Pipeline (`process_unprocessed`)
 1. Snapshot settings; open one `EngineAnalyzer`; build provider.
-2. For each unprocessed game (oldest first): detect -> if `bad_deviation`: compute hash, look up `card_mapping`; create row (pending) if absent; set `games.card_mapping_id`. Store outcome, exit ply, `processed_at`; clear `last_error`. On error: store `last_error`, leave unprocessed, continue.
+2. For each unprocessed game (oldest first): detect -> if `bad_deviation`: compute hash, look up `card_mapping`; create row (pending, with `reference_source`) if absent; set `games.card_mapping_id`. Store outcome, theory exit ply/by, mistake ply, `processed_at`; clear `last_error`. On error: store `last_error`, leave unprocessed, continue.
 3. Push pending cards (if Anki reachable).
 4. Return a `RunSummary`.
+
+Progress: the run exposes an in-memory `RunProgress` (phase `fetching` | `analysing` | `pushing`, games done/total, current game id, user moves judged in the current game) updated through the detector's `on_progress` callback. CLI prints a progress line; the API reads the same object.
 A process-wide lock prevents concurrent runs (CLI and API share the same function; the API phase adds a cross-process file lock if needed).
 
 ### Push pending

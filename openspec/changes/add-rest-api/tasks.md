@@ -7,18 +7,18 @@
 
 ## 2. Games
 
-- [ ] 2.1 Implement `GET /api/games` with pagination and filters; verify tests for each filter and the page size cap
+- [ ] 2.1 Implement `GET /api/games` with pagination and filters (incl. `theory_exit_by`, `reference_source`); verify tests for each filter and the page size cap
 - [ ] 2.2 Implement `GET /api/games/{id}` with deviation and card info incl. repeat count; verify tests for a game with and without card
 - [ ] 2.3 Implement `POST /api/games/import-pgn` (multipart, colour, 409 when a run is active); verify a test uploading `sample_games.pgn` with fake engine/provider/Anki
 
 ## 3. Sync and Anki
 
-- [ ] 3.1 Implement `POST /api/sync` (background thread, 202/409) and `GET /api/sync/status`; verify tests with a slow fake sync for the 409 case
+- [ ] 3.1 Implement `POST /api/sync` (background thread, 202/409) and `GET /api/sync/status` incl. live progress; verify tests with a slow fake sync for the 409 case
 - [ ] 3.2 Implement `GET /api/anki/status` (reachable, version, pending, due) and `POST /api/anki/push-pending` (503 when unreachable); verify mocked tests
 
 ## 4. Statistics
 
-- [ ] 4.1 Implement `stats/aggregator.py` (overview, by opening, weekly ISO series, repeated mistakes); verify aggregator unit tests on a seeded DB
+- [ ] 4.1 Implement `stats/aggregator.py` (overview incl. theory exits by side and mistakes by source, by opening, weekly ISO series, repeated mistakes); verify aggregator unit tests on a seeded DB
 - [ ] 4.2 Expose the four stats endpoints; verify one TestClient test per endpoint
 
 ## 5. Settings and serve

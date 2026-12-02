@@ -31,7 +31,15 @@ All scores are returned from the perspective of the side to move in the analysed
 ### Centipawn loss
 `centipawn_loss(reference_score, played_score) = max(0, reference_score - played_score)`, both from the mover's view at the same depth. The played move's score comes from the same `root_moves` search as the reference where possible (one engine call with reference candidates + played move), avoiding inconsistencies between separate searches. Which move is the reference is decided by the deviation detector (see that change).
 
+### Evaluation cache
+Every search goes through `cached_search(board, depth, root_moves=None|list)`. Key = normalised FEN (no move counters) + depth + sorted UCI list of `root_moves` (`*` for an unrestricted search). Value = JSON of the multipv lines (move, score_cp, is_mate, pv). Stored in `engine_cache` (unique on fen+depth+moves_key). Results of a deeper search are not reused for a shallower key (kept simple and deterministic). The cache is never expired; engine upgrades change evaluations only marginally and the user can clear it.
+
+### Hash reuse
+`ucinewgame` (python-chess `game=` argument) is sent only when the analysed game changes, so the transposition table is kept between the user moves of one game. The cache and hash reuse are independent: the cache skips searches entirely, the hash speeds up searches that still run.
+
 ## Risks / Trade-offs
+
+- [Cache grows over time] -> One small row per searched position/depth; thousands of rows stay in the low MB range.
 
 - [Engine non-determinism with Threads > 1] -> Small eval jitter near the threshold; acceptable, documented. Tests use Threads=1.
 - [Depth 18 runtime on slow machines] -> Only one position per game is analysed, so total cost stays small.

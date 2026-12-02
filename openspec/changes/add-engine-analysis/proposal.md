@@ -12,6 +12,8 @@ Deciding whether leaving theory was a mistake requires an objective evaluation. 
 - Compute centipawn loss of a played move relative to a reference move.
 - Convert mate scores to a capped centipawn value.
 - Recover from a crashed engine once, then fail the affected analysis.
+- Persistent evaluation cache: an identical search (position, depth, searched moves) is answered from the local database instead of the engine, also across runs.
+- Keep the engine's hash table between the searches of one game to reuse work.
 
 ## Capabilities
 
@@ -24,5 +26,6 @@ Deciding whether leaving theory was a mistake requires an objective evaluation. 
 ## Impact
 
 - Code: `backend/opening2anki/analysis/engine_analyzer.py`, `backend/tests/test_engine_analyzer.py`, pytest marker for Stockfish-dependent tests.
+- Data: reads/writes the `engine_cache` table (defined in `add-project-foundation`).
 - External: Stockfish binary installed by the user (`STOCKFISH_PATH`, `ENGINE_THREADS`, `ENGINE_HASH_MB`).
 - CI: engine tests run on Ubuntu (Stockfish via apt), skipped elsewhere.

@@ -21,14 +21,14 @@ Every error response SHALL be JSON containing an error code, a human-readable me
 - **THEN** the response has status 404 and error code `not_found`
 
 ### Requirement: Game list
-`GET /api/games` SHALL return games newest first with pagination (page size at most 100) and SHALL support filtering by colour, time-control category, outcome and whether a card is linked.
+`GET /api/games` SHALL return games newest first with pagination (page size at most 100) and SHALL support filtering by colour, time-control category, outcome, who left theory first, reference source of the mistake and whether a card is linked.
 
 #### Scenario: Filter by outcome
 - **WHEN** `GET /api/games?outcome=bad_deviation&page_size=10` is requested
 - **THEN** at most 10 games are returned, all with outcome `bad_deviation`, together with the total count
 
 ### Requirement: Game detail
-`GET /api/games/{id}` SHALL return the game metadata, the move list, the outcome, the exit ply, the deviation details when present, and the linked card with its state (pending or in Anki) and the number of games sharing it.
+`GET /api/games/{id}` SHALL return the game metadata, the move list, the outcome, the theory exit (ply and side), the mistake details when present (including the reference source), and the linked card with its state (pending or in Anki) and the number of games sharing it.
 
 #### Scenario: Repeated mistake detail
 - **WHEN** the detail of a game linked to a card shared by 3 games is requested
@@ -42,11 +42,15 @@ Every error response SHALL be JSON containing an error code, a human-readable me
 - **THEN** the response contains an import summary with 2 stored games and a processing summary
 
 ### Requirement: Sync trigger and status
-`POST /api/sync` SHALL start a sync in the background and respond immediately with status 202. While a sync or processing run is active, further start requests SHALL be rejected with status 409. `GET /api/sync/status` SHALL report whether a sync is running and the summary of the last sync since the server started.
+`POST /api/sync` SHALL start a sync in the background and respond immediately with status 202. While a sync or processing run is active, further start requests SHALL be rejected with status 409. `GET /api/sync/status` SHALL report whether a sync is running, its progress (phase, games analysed out of total) while running, and the summary of the last sync since the server started.
 
 #### Scenario: Double click
 - **WHEN** `POST /api/sync` is sent twice in quick succession
 - **THEN** the first returns 202 and the second returns 409 with error code `run_in_progress`
+
+#### Scenario: Progress while running
+- **WHEN** `GET /api/sync/status` is requested while 7 of 20 games are analysed
+- **THEN** the response reports running, phase analysing and 7 of 20 games
 
 ### Requirement: Anki status and push
 `GET /api/anki/status` SHALL report whether Anki is reachable, the number of pending cards and, when reachable, the number of due cards in the configured deck. `POST /api/anki/push-pending` SHALL push pending cards and return the push summary, or status 503 when Anki is not reachable.
@@ -56,7 +60,7 @@ Every error response SHALL be JSON containing an error code, a human-readable me
 - **THEN** the response reports not reachable and 2 pending cards
 
 ### Requirement: Statistics
-The API SHALL provide an overview (games per outcome, cards, pending cards, repeated mistakes, games with errors), statistics per opening (games, bad deviations, sound exits), a weekly series (games analysed, bad deviations, deviation rate per ISO week) and the most repeated mistakes.
+The API SHALL provide an overview (games per outcome, theory exits by user and by opponent, mistakes by reference source, cards, pending cards, repeated mistakes, games with errors), statistics per opening (games, mistakes, games without mistake), a weekly series (games analysed, bad deviations, deviation rate per ISO week) and the most repeated mistakes.
 
 #### Scenario: Weekly series
 - **WHEN** 4 games were analysed in one week, 1 of them a bad deviation

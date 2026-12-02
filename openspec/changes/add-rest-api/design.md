@@ -25,15 +25,15 @@ All errors: `{"error": {"code": "<snake_case>", "message": "...", "details": {..
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/api/health` | `{status:"ok"}` |
-| GET | `/api/games` | `page`, `page_size` (<=100), `color`, `time_control`, `outcome`, `has_card`; newest first |
-| GET | `/api/games/{id}` | metadata, SAN move list, outcome, exit ply, deviation, card (state, repeat count) |
+| GET | `/api/games` | `page`, `page_size` (<=100), `color`, `time_control`, `outcome` (`bad_deviation`/`no_mistake`/`no_user_moves`), `theory_exit_by`, `reference_source`, `has_card`; newest first |
+| GET | `/api/games/{id}` | metadata, SAN move list, outcome, theory exit (ply, by), mistake (ply, moves, loss, evals, reference source, master stats), card (state, repeat count) |
 | POST | `/api/games/import-pgn` | multipart `file`, optional `color`; runs import + processing synchronously in a worker thread (files are small) and returns both summaries; 409 if a run is active |
 | POST | `/api/sync` | starts `sync_all()` in a background thread, 202; 409 if running |
-| GET | `/api/sync/status` | `running`, `started_at`, `last_summary` (in memory) |
+| GET | `/api/sync/status` | `running`, `started_at`, `progress` (phase, games done/total, current game), `last_summary` (in memory) |
 | GET | `/api/anki/status` | `reachable`, `version`, `pending_cards`, `due_cards` (findCards `deck:"<deck>" is:due`) |
 | POST | `/api/anki/push-pending` | push summary; 503 if unreachable |
-| GET | `/api/stats/overview` | games by outcome, total cards, pending, repeated mistakes, games with error |
-| GET | `/api/stats/by-opening` | per opening: games, bad deviations, sound exits |
+| GET | `/api/stats/overview` | games by outcome, theory exits by user/opponent, mistakes by reference source, total cards, pending, repeated mistakes, games with error |
+| GET | `/api/stats/by-opening` | per opening: games, mistakes, games without mistake |
 | GET | `/api/stats/weekly` | per ISO week: games analysed, bad deviations, rate |
 | GET | `/api/stats/repeated` | cards ordered by number of linked games (> 1), top 20 |
 | GET | `/api/settings` | user settings + read-only `lichess_token_configured`, `stockfish_found`, `ankiconnect_url` |

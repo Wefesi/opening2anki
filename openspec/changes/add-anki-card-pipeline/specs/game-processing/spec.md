@@ -7,7 +7,7 @@ Runs the opening analysis over all imported but not yet analysed games, turns ba
 ## ADDED Requirements
 
 ### Requirement: Processing run
-A processing run SHALL analyse every unprocessed game, oldest first, using the user settings as they were at the start of the run, and SHALL mark each successfully analysed game as processed with its outcome and exit ply.
+A processing run SHALL analyse every unprocessed game, oldest first, using the user settings as they were at the start of the run, and SHALL mark each successfully analysed game as processed with its outcome, theory exit and mistake ply.
 
 #### Scenario: Two new games
 - **WHEN** a run starts with two unprocessed games
@@ -41,9 +41,16 @@ Only one processing run SHALL be active at a time. A request to start a run whil
 - **WHEN** a run is active and a second run is requested
 - **THEN** the second request is rejected and the first continues
 
+### Requirement: Run progress
+While a run is active the system SHALL expose its progress: the current phase, the number of games analysed out of the total, and the progress within the current game.
+
+#### Scenario: Progress during a run
+- **WHEN** a run with 20 unprocessed games has finished 12 of them
+- **THEN** the progress reports phase analysing and 12 of 20 games
+
 ### Requirement: Run summary
 Every run SHALL report the number of processed games per outcome, new cards, repeated mistakes, failed games, and the result of pushing pending cards (pushed, still pending, Anki reachable or not).
 
 #### Scenario: Summary after run
-- **WHEN** a run processes 5 games with 1 new card and 1 repeated mistake while Anki is closed
+- **WHEN** a run processes 5 games (2 `bad_deviation`, 3 `no_mistake`) with 1 new card and 1 repeated mistake while Anki is closed
 - **THEN** the summary lists the outcomes, 1 new card, 1 repeated mistake, 0 pushed, 1 still pending and that Anki was not reachable

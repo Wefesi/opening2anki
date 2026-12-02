@@ -32,11 +32,22 @@ The expected answer SHALL be the correct move in standard algebraic notation wit
 - **THEN** the expected answer is `Nbd2`
 
 ### Requirement: Back side
-The back side SHALL show a board with an arrow for the correct move and a differently coloured arrow for the played move, the correct and the played move, the centipawn loss (or "mate" for mate scores), the evaluations before and after, the opening name, the most played master moves with game counts and score percentages, the date and opponent of the source game and a link to the game when available.
+The back side SHALL show a board with an arrow for the correct move and a differently coloured arrow for the played move, the correct and the played move, the centipawn loss (or "mate" for mate scores), the evaluations before and after, the opening name, the date and opponent of the source game and a link to the game when available.
 
 #### Scenario: Back side content
 - **WHEN** the back side of a card from a Lichess game is shown
 - **THEN** it contains both arrows, both moves, the loss, both evaluations, the opening name, the master move statistics and a link to the Lichess game
+
+### Requirement: Reference source on the back side
+The back side SHALL state whether the correct move comes from master theory or from Stockfish. When it comes from master theory the back side SHALL list the most played master moves with game counts and score percentages; otherwise it SHALL list no master statistics.
+
+#### Scenario: Book-mode card
+- **WHEN** the back side of a card whose correct move comes from master theory is shown
+- **THEN** it states that the answer comes from master theory and lists the master move statistics
+
+#### Scenario: Engine-mode card
+- **WHEN** the back side of a card whose correct move comes from Stockfish is shown
+- **THEN** it states that there is no master theory in this position and contains no master move statistics
 
 ### Requirement: Cross-client images
 Board images SHALL be stored as separate image files in Anki's media collection with names derived from the card identity, so that they display on Anki Desktop, AnkiDroid and AnkiMobile.
@@ -46,8 +57,9 @@ Board images SHALL be stored as separate image files in Anki's media collection 
 - **THEN** two image files whose names contain part of the card identity exist in the media collection
 
 ### Requirement: Tags
-Each card SHALL carry the tags `opening2anki`, the user's colour, the opening name and the time-control category of the game that produced it.
+Each card SHALL carry the tags `opening2anki`, the user's colour, the opening name, the time-control category of the game that produced it, and the reference source (`book` or `engine`).
 
 #### Scenario: Rapid game as White
-- **WHEN** a card is created from a rapid game in the Italian Game where the user played White
-- **THEN** the note has the tags `opening2anki`, `o2a::color::white`, `o2a::opening::Italian_Game` and `o2a::tc::rapid`
+- **GIVEN** a card is created from a rapid game in the Italian Game where the user played White
+- **WHEN** the correct move comes from master theory
+- **THEN** the note has the tags `opening2anki`, `o2a::color::white`, `o2a::opening::Italian_Game`, `o2a::tc::rapid` and `o2a::source::book`

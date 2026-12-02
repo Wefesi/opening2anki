@@ -10,7 +10,9 @@ The repository contains only placeholders and a reference SQL schema; every late
 - Complete the MIT `LICENSE` (full text, copyright holder "Simon Felix Wenzel").
 - Introduce a two-tier configuration: bootstrap settings (paths, URLs, secrets) from environment / `.env`, and user-tunable settings persisted in a `settings` table seeded with defaults.
 - Implement the SQLite persistence layer with SQLModel entities for games, opening cache, card mappings, sync cursors and settings.
-- Extend the game record with the analysis outcome (`opening_outcome`, `exit_ply`) and a link to the card it produced or repeated (`card_mapping_id`).
+- Extend the game record with the analysis outcome (`opening_outcome`), where theory ended (`theory_exit_ply`, `theory_exit_by`), the ply of the user's first mistake (`mistake_ply`) and a link to the card it produced or repeated (`card_mapping_id`).
+- Store on each card whether its reference move came from master theory or from the engine (`reference_source`).
+- Add an `engine_cache` table for persistent engine evaluations.
 - Track whether a card is still pending upload to Anki.
 - **BREAKING** (reference schema only): drop the optional `repertoires` / `repertoire_entries` tables and the `repertoire_deviation` card type; personal repertoires are out of scope for v1.
 - Remove repertoire placeholders (`importer/repertoire_loader.py`, `RepertoireBrowser.tsx`, `RepertoireTree.tsx`) and the scheduler mention from the docs.

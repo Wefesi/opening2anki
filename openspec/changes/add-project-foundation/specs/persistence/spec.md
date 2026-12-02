@@ -29,11 +29,15 @@ The system SHALL store at most one game per combination of source (`lichess`, `c
 - **THEN** both games are stored
 
 ### Requirement: Game analysis outcome
-The system SHALL record for every processed game its opening outcome (`bad_deviation`, `sound_exit`, `stayed_in_book`, `opponent_left_book` or `no_user_moves`), the ply at which theory was left (if any), the processing time, and the card it is linked to (if any). Unprocessed games MUST have no outcome.
+The system SHALL record for every processed game its opening outcome (`bad_deviation`, `no_mistake` or `no_user_moves`), the ply and side (`user` or `opponent`) of the theory exit (if any), the ply of the user's first mistake (if any), the processing time, and the card it is linked to (if any). Unprocessed games MUST have no outcome.
 
-#### Scenario: Processed game with deviation
-- **WHEN** a game is processed and its first out-of-book user move is ply 9 with a bad deviation
-- **THEN** the game is marked processed with outcome `bad_deviation`, exit ply 9 and a link to the card
+#### Scenario: Processed game with mistake
+- **WHEN** a game is processed in which the opponent left theory at ply 7 and the user's first mistake is at ply 13
+- **THEN** the game is marked processed with outcome `bad_deviation`, theory exit ply 7 by the opponent, mistake ply 13 and a link to the card
+
+#### Scenario: Processed game without mistake
+- **WHEN** a game is processed and the user makes no mistake within the opening window
+- **THEN** the game has outcome `no_mistake`, no mistake ply and no card
 
 ### Requirement: Card uniqueness and multi-game linking
 The system SHALL store at most one card per card identity. Several games MAY link to the same card; the card SHALL keep a reference to the first game that produced it.
@@ -41,6 +45,13 @@ The system SHALL store at most one card per card identity. Several games MAY lin
 #### Scenario: Same mistake in two games
 - **WHEN** game A produces a card and later game B produces the same card identity
 - **THEN** only one card exists, its source game is A, and both A and B link to it
+
+### Requirement: Card reference source
+Each card SHALL record whether its correct move came from master theory (`book`) or from the engine (`engine`).
+
+#### Scenario: Engine-mode card
+- **WHEN** a card is created for a mistake judged without master theory
+- **THEN** the card's reference source is `engine`
 
 ### Requirement: Pending card state
 A card that has not yet been added to Anki SHALL be stored as pending (no Anki note id). A card SHALL become synced once its Anki note id is stored.
@@ -56,8 +67,8 @@ Deleting a game SHALL keep every card. A card whose source game is deleted SHALL
 - **WHEN** the source game of a card is deleted
 - **THEN** the card still exists and its source game reference is empty
 
-### Requirement: Opening cache and sync cursor storage
-The system SHALL store at most one opening cache entry per normalised position and at most one sync cursor per combination of source and username.
+### Requirement: Cache and sync cursor storage
+The system SHALL store at most one opening cache entry per normalised position, at most one engine evaluation per combination of normalised position, depth and searched moves, and at most one sync cursor per combination of source and username.
 
 #### Scenario: Second cursor for same account
 - **WHEN** a sync cursor for (`lichess`, `alice`) exists and another one for the same pair is inserted

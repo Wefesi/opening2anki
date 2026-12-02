@@ -15,7 +15,7 @@
 
 ## 3. Overview
 
-- [ ] 3.1 Sync button with disabled/progress state, sync status polling and summary display, 409 message; verify with a real sync and a double click
+- [ ] 3.1 Sync button with disabled state, live progress (phase, games done/total) from status polling, summary display, 409 message; verify with a real sync and a double click
 - [ ] 3.2 Pending cards panel with push button and result message; verify with Anki closed and open
 - [ ] 3.3 Key figure tiles and first-run hint; verify on an empty and a populated database
 
@@ -23,7 +23,7 @@
 
 - [ ] 4.1 Paginated games table with outcome/card badges and filters; verify each filter against the API response
 - [ ] 4.2 PGN upload dialog with colour selection and summary; verify uploading `examples/sample_games.pgn`
-- [ ] 4.3 Game detail: board with arrows and orientation, move list with highlighted exit ply and stepping, evaluations, master stats, repeat count, external link; verify for `bad_deviation`, `sound_exit` and `opponent_left_book` games
+- [ ] 4.3 Game detail: board with arrows and orientation, move list with distinct theory-exit and mistake markers and stepping, reference source note, evaluations, master stats, repeat count, external link; verify for a book-mode mistake, an engine-mode mistake after an opponent exit, and a `no_mistake` game
 
 ## 5. Statistics and settings
 

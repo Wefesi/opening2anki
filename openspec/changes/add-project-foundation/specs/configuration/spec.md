@@ -25,7 +25,7 @@ The Lichess API token SHALL only be read from the environment or `.env`. It MUST
 - **THEN** the response only states that a token is configured and does not contain the token value
 
 ### Requirement: User settings with defaults
-The system SHALL persist user-tunable settings in the database with these defaults: deviation threshold 80 centipawns, engine depth 18, minimum master games 10, maximum opening ply 30, Anki deck name "opening2anki", analysed time controls rapid and classical, initial sync size 20 games, and no platform usernames.
+The system SHALL persist user-tunable settings in the database with these defaults: deviation threshold 80 centipawns, engine depth 18, minimum master games 10, maximum opening ply 30, quick-check depth 10, deep-check minimum loss 50 centipawns, Anki deck name "opening2anki", analysed time controls rapid and classical, initial sync size 20 games, and no platform usernames.
 
 #### Scenario: First start
 - **WHEN** the application starts with an empty database
@@ -40,11 +40,15 @@ The system SHALL persist user-tunable settings in the database with these defaul
 - **THEN** the stored database value is kept
 
 ### Requirement: User settings validation
-The system SHALL reject an update to user settings that contains an invalid value, SHALL report every invalid field by name, and SHALL leave all settings unchanged in that case. Valid ranges: threshold 1-1000, depth 1-40, minimum master games 1-10000, maximum opening ply 2-100, initial sync size 1-500, time controls a non-empty subset of ultrabullet, bullet, blitz, rapid, classical.
+The system SHALL reject an update to user settings that contains an invalid value, SHALL report every invalid field by name, and SHALL leave all settings unchanged in that case. Valid ranges: threshold 1-1000, depth 1-40, minimum master games 1-10000, maximum opening ply 2-100, initial sync size 1-500, quick-check depth 1 up to the engine depth, deep-check minimum loss 0 up to the threshold, time controls a non-empty subset of ultrabullet, bullet, blitz, rapid, classical.
 
 #### Scenario: Invalid depth
 - **WHEN** an update sets engine depth to 0 and threshold to 90
 - **THEN** the update is rejected naming the engine depth field, and the threshold remains unchanged
+
+#### Scenario: Quick-check depth above engine depth
+- **WHEN** an update sets the quick-check depth to 20 while the engine depth is 18
+- **THEN** the update is rejected naming the quick-check depth field
 
 #### Scenario: Empty time control list
 - **WHEN** an update sets the analysed time controls to an empty list
@@ -54,5 +58,5 @@ The system SHALL reject an update to user settings that contains an invalid valu
 A change to user settings SHALL affect only games analysed after the change. Already analysed games, their outcomes and existing cards MUST NOT be changed.
 
 #### Scenario: Threshold raised after analysis
-- **WHEN** a game was analysed as a bad deviation at threshold 80 and the threshold is then raised to 150
+- **WHEN** a game was analysed with outcome `bad_deviation` at threshold 80 and the threshold is then raised to 150
 - **THEN** that game keeps its outcome and its card
