@@ -14,11 +14,15 @@ The system SHALL detect whether AnkiConnect is reachable at the configured URL a
 - **THEN** the system reports that Anki is not reachable and no card is lost
 
 ### Requirement: Deck and note type setup
-Before adding cards the system SHALL create the configured deck and the opening2anki note type if they do not exist. Existing decks and note types MUST NOT be modified.
+Before adding cards the system SHALL create the configured deck and the opening2anki note type if they do not exist. When the existing opening2anki note type lacks fields that the current version needs, the system SHALL add the missing fields. Existing fields, templates, notes and scheduling MUST NOT be modified otherwise.
 
 #### Scenario: Fresh Anki profile
 - **WHEN** cards are pushed to an Anki profile without the deck and the note type
 - **THEN** both are created and the cards are added to the deck
+
+#### Scenario: Note type from an older version
+- **WHEN** the note type in Anki was created by an earlier version without the field `AlsoFine`
+- **THEN** the field is added to the note type, existing notes keep their content and review state, and new cards are added
 
 ### Requirement: Add-only behaviour
 The system SHALL only add new notes. It MUST NOT change scheduling, review history, contents or tags of existing notes, and MUST NOT delete notes.

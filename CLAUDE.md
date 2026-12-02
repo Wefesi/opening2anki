@@ -1,0 +1,68 @@
+# CLAUDE.md
+
+Guidance for Claude Code (and humans) working in this repository.
+
+## Project
+
+opening2anki is a self-hosted, single-user tool: it imports the user's chess games (Lichess, Chess.com, PGN files), finds the user's **first mistake in the opening** (judged against the Lichess Masters database or, where no theory exists, Stockfish) and creates **one type-in Anki card per mistake** via AnkiConnect. FastAPI backend + React dashboard, SQLite storage.
+
+The full plan lives in OpenSpec: `openspec/changes/` (planned work) and `openspec/specs/` (implemented behaviour). Specs are the source of truth for behaviour; read the relevant spec and design before changing code.
+
+## Workflow (OpenSpec, one change at a time)
+
+Implement the changes strictly in this order; each builds on the previous ones:
+
+1. `add-project-foundation`
+2. `add-game-import-and-opening-book`
+3. `add-engine-analysis`
+4. `add-deviation-detection`
+5. `add-anki-card-pipeline` (milestone: usable via CLI)
+6. `add-platform-sync`
+7. `add-rest-api`
+8. `add-dashboard`
+9. `add-distribution`
+
+Per change:
+
+1. Create a branch from up-to-date `main`: `change/<change-name>` (e.g. `change/add-project-foundation`).
+2. Implement with `/openspec-apply-change <change-name>`; tick tasks in `tasks.md` as they are done. Every task states how it is verified - run that verification.
+3. If implementation reveals that a spec or design is wrong, update the change artifacts (`/openspec-update-change`) instead of silently diverging.
+4. When all tasks are done: `/openspec-archive-change <change-name>` on the same branch, so `openspec/specs/` is updated in the same PR.
+5. Open a PR to `main`; merge with **squash** and a conventional-commit title (e.g. `feat: add game import and opening book`). Release versions are derived from these titles.
+
+Never work on two changes in one branch. Do not push directly to `main` except for small housekeeping (docs, OpenSpec planning edits).
+
+## Commands
+
+```bash
+# Backend (from repo root)
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e "backend[dev]"
+ruff check backend && ruff format --check backend
+pytest backend
+
+# Frontend (from phase 8 on)
+cd frontend && npm ci && npm run lint && npm run typecheck && npm run build
+
+# OpenSpec
+npm install -g @fission-ai/openspec
+openspec list
+openspec validate --all --strict
+```
+
+Before every commit: `ruff check`, `ruff format --check` and `pytest` must pass; `openspec validate --all --strict` must pass when OpenSpec files changed.
+
+## Conventions
+
+- **Language**: code, comments, docs, OpenSpec artifacts and UI texts in English.
+- **Commits**: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`); `feat!:` or `BREAKING CHANGE:` for breaking changes.
+- **Windows first**: the main user develops on Windows. Use `pathlib`, no shell-specific scripts in the app, read files as UTF-8 (PGN: cp1252 fallback), find `stockfish.exe` via PATH. CI runs on Windows and Ubuntu.
+- **Tests with every task**: each task lands its own tests; network (Lichess, Chess.com, AnkiConnect) is mocked; Stockfish-dependent tests use the skip marker.
+- **Keep schema docs in sync**: any model change updates `backend/opening2anki/db/schema.sql` and `docs/db_schema.md` (a test enforces it).
+
+## Hard rules
+
+- AnkiConnect is **add-only**: never change scheduling, review history, note contents or tags; never delete notes. The only allowed note-type change is adding missing fields.
+- At most **one card per game**: the user's first mistake within the opening window (`max_opening_ply`, default 30). Never generate middlegame/endgame cards.
+- The Lichess API token comes only from `.env` / environment. Never store it in the DB, return it from the API, log it, or commit it.
+- Personal repertoire support and background scheduling are out of scope for v1.

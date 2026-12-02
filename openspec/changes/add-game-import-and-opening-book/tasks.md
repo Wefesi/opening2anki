@@ -2,8 +2,9 @@
 
 ## 1. Dependencies and fixtures
 
-- [ ] 1.1 Add `chess`, `requests` and dev dependency `responses` to `pyproject.toml`; verify `pip install -e "backend[dev]"` succeeds
-- [ ] 1.2 Replace `examples/sample_repertoire.pgn` with `examples/sample_games.pgn` (several real-looking games incl. one as Black) and add test fixtures under `backend/tests/fixtures/` (multi-game, malformed, Chess960, SetUp/FEN, cp1252-encoded, 3-move game); verify python-chess reads the valid ones
+- [ ] 1.1 Verify Masters API access from the user's machine before building the client: query `https://explorer.lichess.ovh/masters?fen=<start FEN>` once without and once with `LICHESS_API_TOKEN`; record in design.md whether the token is required and adjust README/settings wording accordingly
+- [ ] 1.2 Add `chess`, `requests` and dev dependency `responses` to `pyproject.toml`; verify `pip install -e "backend[dev]"` succeeds
+- [ ] 1.3 Replace `examples/sample_repertoire.pgn` with `examples/sample_games.pgn` (several real-looking games incl. one as Black) and add test fixtures under `backend/tests/fixtures/` (multi-game, malformed, Chess960, SetUp/FEN, cp1252-encoded, 3-move game); verify python-chess reads the valid ones
 
 ## 2. PGN importer
 

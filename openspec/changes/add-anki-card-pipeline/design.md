@@ -46,6 +46,9 @@ A process-wide lock prevents concurrent runs (CLI and API share the same functio
 ### CLI
 `argparse` with subcommands; console script `opening2anki = opening2anki.cli:main`. Exit codes: 0 ok, 1 fatal (e.g. Stockfish missing, DB unusable), 2 completed with per-game or per-card failures.
 
+### Note type evolution
+`ensure_note_type` compares the fields of the existing "opening2anki Card" note type (`modelFieldNames`) with the current field list and adds missing ones with `modelFieldAdd` at their intended position. Templates/CSS are only written when the note type is created; template changes in later versions are a separate, explicit step. Removing or renaming fields is never done automatically.
+
 ## Risks / Trade-offs
 
 - [User renames/edits the note type in Anki] -> `ensure_note_type` only creates when missing; if fields are missing, push fails with a clear error naming the note type.

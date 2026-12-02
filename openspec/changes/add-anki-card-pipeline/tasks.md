@@ -11,7 +11,7 @@
 ## 2. AnkiConnect client
 
 - [ ] 2.1 Implement `invoke()` with error mapping and `ping()`; verify mocked tests for success, AnkiConnect error and connection refused
-- [ ] 2.2 Implement `ensure_deck`, `ensure_note_type` (create only when missing); verify mocked tests that no modify actions are sent for existing ones
+- [ ] 2.2 Implement `ensure_deck`, `ensure_note_type` (create when missing, add missing fields via `modelFieldAdd`, nothing else); verify mocked tests: existing complete note type -> no modify actions, older note type -> only `modelFieldAdd` for the missing field
 - [ ] 2.3 Implement `store_media` and `add_note` with tags and `allowDuplicate: false`, plus duplicate recovery via `findNotes`; verify mocked tests incl. the duplicate path
 - [ ] 2.4 Implement `push_pending` (per-card isolation, error recording, dismissed cards skipped); verify a test with three pending cards where one fails and one dismissed card that is never sent
 
