@@ -10,6 +10,8 @@ The repository contains only placeholders and a reference SQL schema; every late
 - Complete the MIT `LICENSE` (full text, copyright holder "Simon Felix Wenzel").
 - Introduce a two-tier configuration: bootstrap settings (paths, URLs, secrets) from environment / `.env`, and user-tunable settings persisted in a `settings` table seeded with defaults.
 - Implement the SQLite persistence layer with SQLModel entities for games, opening cache, card mappings, sync cursors and settings.
+- Manage the schema with **Alembic** migrations, applied automatically on start (with a backup of the existing database file first).
+- **BREAKING** (repository only): delete the hand-written `schema.sql`; the SQLModel classes are the single schema definition, `docs/db_schema.md` the human-readable reference.
 - Extend the game record with the analysis outcome (`opening_outcome`), where theory ended (`theory_exit_ply`, `theory_exit_by`), the ply of the user's first mistake (`mistake_ply`) and a link to the card it produced or repeated (`card_mapping_id`).
 - Store on each card whether its reference move came from master theory or from the engine (`reference_source`).
 - Add an `engine_cache` table for persistent engine evaluations.
@@ -35,6 +37,6 @@ The repository contains only placeholders and a reference SQL schema; every late
 
 ## Impact
 
-- Code: `backend/opening2anki/{config.py,db/models.py,db/session.py,db/schema.sql}`, `backend/pyproject.toml`, `backend/.env.example`, `backend/tests/test_db.py`, `backend/tests/test_config.py`.
+- Code: `backend/opening2anki/{config.py,db/models.py,db/session.py,db/migrations/}`, removal of `db/schema.sql`, `backend/pyproject.toml`, `backend/.env.example`, `backend/tests/test_db.py`, `backend/tests/test_config.py`.
 - Repo: `backend/uv.lock`, `backend/.python-version`, `LICENSE`, `README.md`, `docs/db_schema.md`, `docs/project_overview.md`, `frontend/package.json`, `anki/note_type.json`, `.github/workflows/ci.yml`.
-- Dependencies: `sqlmodel`, `pydantic-settings`, `platformdirs`; dev: `pytest`, `ruff`.
+- Dependencies: `sqlmodel`, `alembic`, `pydantic-settings`, `platformdirs`; dev: `pytest`, `ruff`.

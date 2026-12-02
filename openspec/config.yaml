@@ -6,7 +6,7 @@ context: |
   Anki owns all scheduling: AnkiConnect calls must never reset or alter review state.
   At most one card per game: the user's first mistake within the opening window (max ply), judged against master theory or, where no theory exists, Stockfish; no cards after the window.
   Opening theory lookups go through the OpeningBookProvider interface; the only source is the Lichess Masters DB (no personal repertoire).
-  Keep docs/db_schema.md and the reference db/schema.sql in sync with any model change.
+  Schema = SQLModel classes only (no schema.sql); every model change needs an Alembic migration and an updated docs/db_schema.md.
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.

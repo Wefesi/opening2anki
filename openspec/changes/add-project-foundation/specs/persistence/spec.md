@@ -17,6 +17,21 @@ The system SHALL store all data in a single local SQLite database at the configu
 - **WHEN** the application starts a second time with an existing database containing games
 - **THEN** all games are still present and no error occurs
 
+### Requirement: Automatic schema upgrades
+On start the system SHALL bring an existing database to the schema of the installed version automatically, without user action and without losing data. Before changing an existing database it SHALL create a backup copy of the database file. When an upgrade fails, the system SHALL stop with an error that names the backup file and MUST NOT start with a partially upgraded schema.
+
+#### Scenario: Update adds a column
+- **WHEN** a database created by an older version is opened by a version whose schema has an additional column
+- **THEN** the column exists afterwards, all previous data is still present, and a backup file of the old database exists
+
+#### Scenario: Database already current
+- **WHEN** the application starts with a database that already has the current schema
+- **THEN** no backup is created and no schema change is made
+
+#### Scenario: Failed upgrade
+- **WHEN** an upgrade step fails
+- **THEN** the application does not start and the error message names the backup file
+
 ### Requirement: Game uniqueness
 The system SHALL store at most one game per combination of source (`lichess`, `chesscom`, `manual`) and external game id. Every stored game MUST have an external id.
 
@@ -85,9 +100,16 @@ The system SHALL store at most one opening cache entry per normalised position, 
 - **WHEN** a sync cursor for (`lichess`, `alice`) exists and another one for the same pair is inserted
 - **THEN** the insert is rejected
 
-### Requirement: Reference schema matches the data model
-The reference schema file and the database schema documentation SHALL describe exactly the tables and columns the application creates.
+### Requirement: Schema changes ship with migrations
+Every change to the data model SHALL be accompanied by a migration, so that upgrading an empty database through all migrations yields exactly the current data model.
 
-#### Scenario: Model drift
-- **WHEN** a column exists in the application's data model but not in the reference schema file
+#### Scenario: Model changed without migration
+- **WHEN** a column is added to the data model without a migration
+- **THEN** the automated test suite fails
+
+### Requirement: Schema documentation matches the data model
+The database schema documentation SHALL describe every table and column of the data model.
+
+#### Scenario: Undocumented column
+- **WHEN** a column exists in the data model but is not described in the schema documentation
 - **THEN** the automated test suite fails

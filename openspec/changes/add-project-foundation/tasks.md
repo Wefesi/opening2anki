@@ -21,10 +21,13 @@
 
 ## 4. Persistence
 
-- [ ] 4.1 Implement SQLModel entities `Game`, `OpeningCache`, `EngineCache`, `CardMapping`, `SyncState`, `Setting` per design.md; verify `SQLModel.metadata.create_all` on a temp DB creates all six tables
-- [ ] 4.2 Implement `session.py`: engine from `DATABASE_URL`, `PRAGMA foreign_keys=ON` and `journal_mode=WAL` listener, `get_session()` generator, idempotent `init_db()` including settings seeding; verify a test reading both PRAGMAs and running `init_db()` twice
+- [ ] 4.1 Implement SQLModel entities `Game`, `OpeningCache`, `EngineCache`, `CardMapping`, `SyncState`, `Setting` per design.md; verify `SQLModel.metadata.create_all` on a temp DB creates all six tables (fast path used by unit tests)
+- [ ] 4.2 Implement `session.py`: engine from `DATABASE_URL`, `PRAGMA foreign_keys=ON` and `journal_mode=WAL` listener, `get_session()` generator; verify a test reading both PRAGMAs
+- [ ] 4.2a Set up Alembic (`uv add alembic`): migrations package in `backend/opening2anki/db/migrations/` (package data), `env.py` with `render_as_batch=True` and `SQLModel.metadata`, `script.py.mako` importing `sqlmodel`, developer `alembic.ini`; autogenerate and review `0001_initial`; verify `uv run alembic upgrade head` creates all tables on an empty DB
+- [ ] 4.2b Implement idempotent `init_db()`: backup copy of an existing DB with pending migrations, `upgrade head` from code, settings seeding, clear error naming the backup on failure; verify tests: first start, second start (no backup, no change), simulated older DB gets upgraded with data kept and backup created, failing migration stops with backup name
 - [ ] 4.3 Write `tests/test_db.py`: game round trip, duplicate `(source, external_id)` raises `IntegrityError`, duplicate `card_hash` raises, two games linking one card, deleting the source game nulls `source_game_id`, duplicate sync cursor raises, duplicate engine cache key raises, dismissing/restoring a card only toggles `dismissed_at`; verify `pytest` passes
-- [ ] 4.4 Update `schema.sql` and `docs/db_schema.md` to the final model (new game and card columns, `settings` and `engine_cache` tables, no repertoire tables) and add a test comparing table/column names of `schema.sql` with `SQLModel.metadata`; verify the test passes and fails when a column is removed from `schema.sql`
+- [ ] 4.4 Delete `backend/opening2anki/db/schema.sql`; update `docs/db_schema.md` to the final model (new game and card columns, `settings`, `engine_cache`, `alembic_version`, no repertoire tables, note on migrations); verify no references to `schema.sql` remain (`grep -r schema.sql`)
+- [ ] 4.5 Add guard tests: (a) upgrade an empty DB to head and compare with `SQLModel.metadata` via Alembic `compare_metadata` -> no differences; (b) every table/column of `SQLModel.metadata` appears in `docs/db_schema.md`; verify both pass and each fails when a model column is added without migration / documentation
 
 ## 5. Continuous integration
 
