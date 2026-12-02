@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Turns a detected bad opening deviation into a type-in flashcard that shows the position before the mistake and teaches the correct theory move.
+Turns a detected opening mistake into an interactive flashcard on which the user plays the move, showing the position before the mistake and teaches the correct theory move.
 
 ## ADDED Requirements
 
@@ -14,22 +14,22 @@ Each card SHALL have an identity derived from the position (ignoring move counte
 - **THEN** both deviations yield the same card identity
 
 ### Requirement: Front side
-The front side SHALL show the board before the user's move from the user's perspective, highlight the opponent's last move when there is one, state the side to move, show an input hint for standard algebraic notation and provide a type-in answer field. The front side MUST NOT show the opening name or any evaluation.
+The front side SHALL show an interactive board with the position before the user's move from the user's perspective, highlight the opponent's last move when there is one, and state the side to move. The front side MUST NOT show the opening name or any evaluation.
 
 #### Scenario: User plays Black
 - **WHEN** a card is generated for a game where the user plays Black
 - **THEN** the front board is shown with Black at the bottom, the opponent's last move is highlighted, and the text states that Black is to move
 
-### Requirement: Expected answer format
-The expected answer SHALL be the correct move in standard algebraic notation with English piece letters and without check or mate signs. Capture signs, disambiguation, castling notation and promotion notation SHALL be kept.
+### Requirement: Move notation
+Moves shown on a card SHALL be written as the correct move in standard algebraic notation with English piece letters and without check or mate signs. Capture signs, disambiguation, castling notation and promotion notation SHALL be kept.
 
 #### Scenario: Checking knight move
 - **WHEN** the correct move is a knight move to f7 giving check
-- **THEN** the expected answer is `Nf7`
+- **THEN** the card shows `Nf7`
 
 #### Scenario: Ambiguous knight move
 - **WHEN** the correct move is the knight from b1 to d2 and the other knight could also reach d2
-- **THEN** the expected answer is `Nbd2`
+- **THEN** the card shows `Nbd2`
 
 ### Requirement: Back side
 The back side SHALL show a board with an arrow for the correct move and a differently coloured arrow for the played move, the correct and the played move, the centipawn loss (or "mate" for mate scores), the evaluations before and after, the opening name, the date and opponent of the source game and a link to the game when available.
@@ -84,3 +84,36 @@ Cards SHALL be readable in Anki's normal and night mode, including the board ima
 #### Scenario: Night mode on AnkiDroid
 - **WHEN** a card is reviewed on AnkiDroid with night mode enabled
 - **THEN** text, board and arrows are clearly readable on the dark background
+
+### Requirement: Playing the answer on the board
+The user SHALL answer by playing one move on the front-side board, by clicking the piece and the target square or by dragging, with mouse or touch. Only legal moves SHALL be accepted; a promotion SHALL ask for the piece. After one move the board SHALL be locked until the user resets it.
+
+#### Scenario: Illegal move
+- **WHEN** the user drags a bishop to a square it cannot reach
+- **THEN** the piece returns to its square and no answer is recorded
+
+#### Scenario: Touch input
+- **WHEN** the user taps the knight and then its target square on AnkiDroid
+- **THEN** the move is played
+
+### Requirement: Immediate answer feedback
+After the move the card SHALL show at once whether it is the card's move ("correct"), one of the card's also-fine moves ("also fine", together with the card's move), or another move ("not this one", together with the card's move), with arrows on the board. The card MUST NOT grade itself; grading stays with Anki's answer buttons.
+
+#### Scenario: Correct move
+- **WHEN** the card's move is `Bd5` and the user plays `Bd5`
+- **THEN** the card shows "correct" and a green arrow for `Bd5`
+
+#### Scenario: Also-fine move
+- **WHEN** the card's move is `Bd5`, `Be4` is an also-fine move, and the user plays `Be4`
+- **THEN** the card shows "also fine" and names `Bd5` as the card's move
+
+#### Scenario: Other move
+- **WHEN** the card's move is `Bd5` and the user castles
+- **THEN** the card shows "not this one", a red arrow for the played move and a green arrow for `Bd5`
+
+### Requirement: Fallback without card scripts
+When a client does not run card scripts, the front side SHALL show a static diagram of the position and ask the user to find the move and then show the answer; the back side SHALL be unaffected.
+
+#### Scenario: Scripts disabled
+- **WHEN** a card is shown in a client that does not execute card scripts
+- **THEN** the static diagram and the instruction are shown and the back side still shows the full solution

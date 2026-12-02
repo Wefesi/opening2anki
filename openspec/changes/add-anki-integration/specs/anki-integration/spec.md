@@ -25,11 +25,18 @@ Before adding cards the system SHALL create the configured deck and the opening2
 - **THEN** the field is added to the note type, existing notes keep their content and review state, and new cards are added
 
 ### Requirement: Limited changes to existing notes
-Besides adding notes, the system SHALL only suspend and unsuspend the cards of its own notes for mastery tracking. It MUST NOT change scheduling intervals, review history, contents or tags of existing notes, and MUST NOT delete notes.
+Besides adding notes, the system SHALL only store or replace its own media files (board images and the board script and style) and suspend and unsuspend the cards of its own notes for mastery tracking. It MUST NOT change scheduling intervals, review history, contents or tags of existing notes, and MUST NOT delete notes.
 
 #### Scenario: Repeated mistake
 - **WHEN** a mistake that already has a note in Anki occurs in another game
 - **THEN** no request that modifies the existing note is sent to Anki
+
+### Requirement: Board script delivery
+Before adding cards the system SHALL make sure Anki's media collection contains the current versions of the card board script and style, and SHALL replace them when the installed version differs.
+
+#### Scenario: Updated board script
+- **WHEN** a newer version of opening2anki with a changed board script pushes cards
+- **THEN** the board script in Anki's media collection is replaced and existing cards use the new version
 
 ### Requirement: Deleted notes stay deleted
 A card that was added to Anki once SHALL never be added again, even if the user deleted the note in Anki.
