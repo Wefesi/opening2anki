@@ -7,6 +7,7 @@ The command line works, but checking progress, browsing mistakes and tuning sett
 ## What Changes
 
 - React + Vite + TypeScript + Tailwind single-page app with four pages: Overview, Games, Statistics, Settings; English UI.
+- First-start setup: usernames, how many recent games to analyse (0 / 20 / 50 / custom) with an estimated duration, then the first sync starts in the background.
 - Overview: sync button with live progress ("Analysing 12/20"), Anki status, pending cards with push button, last sync summary, key figures.
 - Games: filterable paginated list, PGN upload with colour selection, game detail with board at the deviation, move list, correct vs played move, master statistics, repeat count.
 - Statistics: mistake rate per opening, weekly mistake rate, most repeated mistakes (Recharts).

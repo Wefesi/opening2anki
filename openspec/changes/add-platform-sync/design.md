@@ -22,7 +22,7 @@ See proposal.md. Reuses the importer (eligibility, dedup, platform time-control 
 `/pub/player/{user}/games/archives` -> months newest first; for each month `/pub/player/{user}/games/{YYYY}/{MM}` JSON: use `pgn`, `time_class`, `rules == "chess"`, `rated`, `end_time`, `url` (as external id source: trailing numeric id). First sync stops after `initial_sync_games` eligible games; incremental stops at the first game with `end_time <= cursor`. `User-Agent: opening2anki/<version> (+https://github.com/Wefesi/opening2anki)`. 429 -> wait and retry (bounded).
 
 ### Cursor
-`sync_state(source, username)`: `last_synced_at` = played time of the newest imported or skipped game, `last_game_external_id` for information. Written only after fetch and import of that platform succeed. A changed username has no cursor -> first-sync behaviour.
+`sync_state(source, username)`: `last_synced_at` = played time of the newest imported or skipped game, `last_game_external_id` for information. Written only after fetch and import of that platform succeed. A changed username has no cursor -> first-sync behaviour. With `initial_sync_games = 0` the first sync imports nothing and creates the cursor with the current time, so only games played afterwards are fetched.
 
 ### Orchestration
 `sync_all()` acquires the same run lock as processing; for each configured platform: fetch -> import -> update cursor (errors recorded per platform); then `process_unprocessed()` (includes pending push). Returns `SyncSummary` (per-platform: fetched, stored, duplicates, skipped by reason, error; plus the run summary).

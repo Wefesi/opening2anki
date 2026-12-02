@@ -20,6 +20,10 @@ When no sync cursor exists for a platform account, the sync SHALL import only th
 - **WHEN** an account with 300 rated rapid games is synced for the first time with the default settings
 - **THEN** exactly the 20 most recent eligible games are stored
 
+#### Scenario: Start from now
+- **WHEN** the initial sync size is 0 and an account is synced for the first time
+- **THEN** no game is imported, and the next sync fetches only games played after this first sync
+
 ### Requirement: Incremental sync
 When a sync cursor exists, the sync SHALL fetch all games played after the cursor and SHALL NOT fetch older games again.
 

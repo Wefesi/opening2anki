@@ -94,8 +94,15 @@ The API SHALL provide an overview (games per outcome, card events by trigger, ca
 - **WHEN** a card whose note exists in Anki is dismissed
 - **THEN** the response confirms the dismissal and states that the note must be deleted or suspended in Anki manually
 
+### Requirement: First-run information
+`GET /api/settings` SHALL report that the first sync has not happened yet as long as no platform account has been synced, and SHALL estimate the analysis time per game from previous analyses or a default of 15 seconds.
+
+#### Scenario: Fresh installation
+- **WHEN** the settings are requested on a new installation
+- **THEN** the response states that the first sync has not happened and an estimated 15 seconds per game
+
 ### Requirement: Settings endpoints
-`GET /api/settings` SHALL return all user settings and read-only status information (whether a Lichess token is configured, whether Stockfish was found, the database location). `PUT /api/settings` SHALL update user settings following the configuration validation rules and return the stored settings.
+`GET /api/settings` SHALL return all user settings and read-only status information (whether a Lichess token is configured, whether Stockfish was found, the database location, whether a first sync has happened, and the estimated analysis time per game). `PUT /api/settings` SHALL update user settings following the configuration validation rules and return the stored settings.
 
 #### Scenario: Invalid update
 - **WHEN** `PUT /api/settings` sets the engine depth to 99

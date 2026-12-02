@@ -13,6 +13,21 @@ The dashboard SHALL provide the pages Overview, Games, Statistics and Settings r
 - **WHEN** the user clicks "Statistics" in the navigation
 - **THEN** the Statistics page is shown and the navigation stays visible
 
+### Requirement: First-start setup
+As long as no first sync has happened, the dashboard SHALL show a setup step that asks for the Lichess and Chess.com usernames and how many of the most recent games to analyse (0, 20, 50 or a custom number, default 20), shows an estimated duration based on the number of games, explains that 0 starts with future games only, saves the choices and starts the first sync in the background.
+
+#### Scenario: Analyse 20 games
+- **WHEN** a new user enters a Lichess username, keeps 20 games and confirms
+- **THEN** the settings are saved, the first sync starts, and the overview shows its progress
+
+#### Scenario: Start from now
+- **WHEN** a new user chooses 0 games and confirms
+- **THEN** the first sync imports no game and later syncs only fetch games played afterwards
+
+#### Scenario: Estimate shown
+- **WHEN** the user selects 50 games before any analysis has run
+- **THEN** the setup shows an estimated duration of about 13 minutes (50 x 15 s) and that the dashboard can be used meanwhile
+
 ### Requirement: Anki status indicator
 Every page SHALL show whether Anki is reachable and how many cards are pending.
 
@@ -39,7 +54,7 @@ The Overview page SHALL show the number of learned cards, the number of analysed
 
 #### Scenario: Fresh installation
 - **WHEN** no game has been imported yet
-- **THEN** the key figures show zero and a hint explains how to configure usernames and run the first sync
+- **THEN** the key figures show zero
 
 ### Requirement: Games list
 The Games page SHALL list games newest first with pagination, showing date, opponent, colour, time control, result, outcome and whether a card exists, and SHALL allow filtering by colour, time control, outcome, who left theory first and card presence.

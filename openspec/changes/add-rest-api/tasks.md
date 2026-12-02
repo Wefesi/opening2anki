@@ -29,6 +29,6 @@
 
 ## 5. Settings and serve
 
-- [ ] 5.1 Implement `GET`/`PUT /api/settings` incl. read-only status fields (incl. `database_path`) and no secret values; verify tests for 422 field errors and that the token never appears in the response
+- [ ] 5.1 Implement `GET`/`PUT /api/settings` incl. read-only status fields (incl. `database_path`, `first_sync_done`, `estimated_seconds_per_game`) and no secret values; verify tests for 422 field errors and that the token never appears in the response
 - [ ] 5.2 Implement `opening2anki serve [--port]` on 127.0.0.1 with port-in-use handling; verify a CLI test and a manual `curl` against `/api/health`
 - [ ] 5.3 Document the API (link to `/docs` OpenAPI page) in `README.md`; verify the link works with the server running

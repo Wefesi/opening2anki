@@ -16,6 +16,7 @@
 - [ ] 3.1 Implement `sync_all()` (shared run lock, per-platform fetch -> import -> cursor update, per-platform error isolation, unconfigured platforms skipped, processing run afterwards) and `SyncSummary`; verify `test_sync.py` with fake clients: first sync limit, incremental sync, Chess.com failure keeps its cursor, username change triggers first sync
 - [ ] 3.2 Add the `opening2anki sync` CLI command with exit codes; verify CLI tests for success, no usernames (1) and platform failure (2)
 - [ ] 3.3 Document the sync workflow and token setup in `README.md`; verify the documented steps match the CLI help
+- [ ] 3.4 Support `initial_sync_games = 0` (no import, cursor = now) for both platforms; verify tests that the first sync stores nothing and the second fetches only newer games
 
 ## 4. Live check
 

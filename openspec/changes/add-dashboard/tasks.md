@@ -18,6 +18,7 @@
 - [ ] 3.1 Sync button with disabled state, live progress (phase, games done/total) from status polling, summary display, 409 message; verify with a real sync and a double click
 - [ ] 3.2 Pending cards panel with push button and result message; verify with Anki closed and open
 - [ ] 3.3 Key figure tiles and first-run hint; verify on an empty and a populated database
+- [ ] 3.4 First-start setup (shown while `first_sync_done` is false): usernames, number of recent games (0/20/50/custom) with estimate from `estimated_seconds_per_game`, save settings and trigger the first sync; verify with an empty database for 0 and 20 games
 
 ## 4. Games
 
