@@ -4,7 +4,22 @@ Guidance for Claude Code (and humans) working in this repository.
 
 ## Project
 
-opening2anki is a self-hosted, single-user tool: it imports the user's chess games (Lichess, Chess.com, PGN files), finds the user's **first mistake in the opening** (judged against the Lichess Masters database or, where no theory exists, Stockfish) and creates **one type-in Anki card per mistake** via AnkiConnect. FastAPI backend + React dashboard, SQLite storage.
+opening2anki is a self-hosted, single-user tool: it imports the user's chess games (Lichess, Chess.com, PGN files), finds the user's **first mistake in the opening** (judged against the Lichess Masters database or, where no theory exists, Stockfish) and creates **one type-in Anki card per mistake** via AnkiConnect. FastAPI backend + React dashboard, SQLite storage. Reviewing happens in Anki itself; the app never implements its own review or scheduling UI.
+
+It is shared as an open-source GitHub project: every user installs it locally and runs it against their own Anki (with AnkiConnect) and Stockfish. It is deliberately not a hosted or multi-user service.
+
+### Module map (target layout after `add-project-foundation`)
+
+- `backend/opening2anki/config.py`, `db/` - settings, SQLModel models, session
+- `backend/opening2anki/importer/` - PGN import, opening classification
+- `backend/opening2anki/opening_book/` - `OpeningBookProvider` interface, Lichess Masters provider + cache
+- `backend/opening2anki/analysis/` - Stockfish wrapper (`engine_analyzer.py`), first-mistake detection (`deviation_detector.py`)
+- `backend/opening2anki/cards/` - card content, AnkiConnect client
+- `backend/opening2anki/sync/` - Lichess / Chess.com clients, sync service
+- `backend/opening2anki/api/`, `main.py`, `cli.py` - REST API, app, command line
+- `frontend/` - React dashboard
+
+Details per module are in the corresponding change's `design.md`.
 
 The full plan lives in OpenSpec: `openspec/changes/` (planned work) and `openspec/specs/` (implemented behaviour). Specs are the source of truth for behaviour; read the relevant spec and design before changing code.
 
@@ -58,6 +73,8 @@ Before every commit: `ruff check`, `ruff format --check` and `pytest` must pass;
 - **Commits**: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`); `feat!:` or `BREAKING CHANGE:` for breaking changes.
 - **Windows first**: the main user develops on Windows. Use `pathlib`, no shell-specific scripts in the app, read files as UTF-8 (PGN: cp1252 fallback), find `stockfish.exe` via PATH. CI runs on Windows and Ubuntu.
 - **Tests with every task**: each task lands its own tests; network (Lichess, Chess.com, AnkiConnect) is mocked; Stockfish-dependent tests use the skip marker.
+- **Database access only through SQLModel** classes in `backend/opening2anki/db/models.py`; no raw SQL in application code (`schema.sql` is a reference file only).
+- **No migrations yet**: tables are created from the models; introduce a migration tool only once a released schema has to change.
 - **Keep schema docs in sync**: any model change updates `backend/opening2anki/db/schema.sql` and `docs/db_schema.md` (a test enforces it).
 
 ## Hard rules
