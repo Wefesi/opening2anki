@@ -2,24 +2,22 @@
 
 ## Why
 
-This is the core rule of opening2anki: find the user's first real mistake in the opening and turn it into exactly one card. The reference for "correct" is master theory where it exists and Stockfish where it does not, so the user also learns how to punish rare or inaccurate opponent moves, not only their own departures from theory.
+This is the core rule of opening2anki: find the moment in the opening that is worth learning and turn it into exactly one card per game. The reference for "correct" is master theory where it exists and Stockfish where it does not. Clear mistakes are learned immediately; small inaccuracies only become cards when they turn out to be a habit, so the user learns recurring gaps without flooding Anki with noise. The same pass also notices when the user reaches the position of an existing card, so learned cards can be retired.
 
 ## What Changes
 
 - Walk the user's moves up to the configured maximum opening ply (default 30 = 15 moves per side). Opponent moves are not judged.
-- Per user move, decide the reference mode from the position before the move: **book mode** if the position has book moves (>= minimum master games), otherwise **engine mode**.
-- Book mode: a book move is accepted without engine work; any other move is compared with the engine-best book move.
-- Engine mode: the move is compared with Stockfish's best move.
-- The first user move whose centipawn loss reaches the threshold is the mistake (regardless of the absolute evaluation); the search stops there. Moves below the threshold do not stop the search.
-- Two-stage evaluation to keep runtime low: a quick shallow check per move, the full-depth check only when the quick check is close to the threshold.
-- Collect the moves that would also have been fine (loss below the threshold) for the card's back side.
-- Record where theory ended (ply, and whether the user or the opponent caused it) and, for a mistake, whether the reference came from the book or the engine.
-- Report progress per analysed move to the processing run.
+- Per user move, choose **book mode** (position has book moves with >= minimum master games) or **engine mode** (otherwise). Book moves are accepted without engine work.
+- Classify every other user move by its loss against the reference move: **fine** (< inaccuracy threshold, default 30 cp), **inaccuracy** (30-49 cp), **mistake** (>= mistake threshold, default 50 cp); absolute evaluation is ignored.
+- A **mistake** is a card event. An **inaccuracy** is recorded; when the same inaccuracy (same position, same move) occurs for the 2nd time (configurable), it is a card event (**habit**). The first card event ends the search for that game.
+- Three-stage evaluation for speed and reliability: quick check (depth 12), normal (depth 18), verification (depth 22) only for results close to a threshold. All candidate moves and the played move are evaluated in **one** engine search.
+- Report visits to positions that already have a card (with the move played), across the whole opening window, for mastery tracking.
+- Record theory exit (ply, user/opponent), inaccuracies, the card event (ply, trigger, reference source, also-fine moves).
 
 ## Capabilities
 
 ### New Capabilities
-- `deviation-detection`: Determining the user's first opening mistake in a game, its reference move and reference source, and where master theory ended.
+- `deviation-detection`: Determining, per game, the user's first card-worthy event in the opening (mistake or repeated inaccuracy), its reference move and source, recorded inaccuracies, theory exit and visits to existing card positions.
 
 ### Modified Capabilities
 <!-- none -->
@@ -27,4 +25,5 @@ This is the core rule of opening2anki: find the user's first real mistake in the
 ## Impact
 
 - Code: `backend/opening2anki/analysis/deviation_detector.py`, `backend/tests/test_deviation_detector.py`.
-- Uses: `opening-book` and `engine-analysis` (incl. its evaluation cache); settings `deviation_threshold_cp`, `engine_depth`, `quick_check_depth`, `deep_check_min_loss_cp`, `min_master_games`, `max_opening_ply`.
+- Uses: `opening-book`, `engine-analysis` (combined search, evaluation cache); settings `mistake_threshold_cp`, `inaccuracy_threshold_cp`, `habit_repeat_count`, `quick_check_depth`, `engine_depth`, `verify_depth`, `verify_margin_cp`, `min_master_games`, `max_opening_ply`.
+- Inputs from persistence (injected lookups): previous inaccuracy counts per (position, move), existing cards per position.

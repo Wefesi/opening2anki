@@ -2,69 +2,63 @@
 
 ## Context
 
-See proposal.md. Depends on `add-game-import-and-opening-book` (provider) and `add-engine-analysis` (analyzer with evaluation cache). Settings are passed in as a snapshot so a run uses consistent values.
+See proposal.md. Depends on `add-game-import-and-opening-book` (provider) and `add-engine-analysis` (combined search with cache). The detector stays pure: settings snapshot, provider, engine and two read-only lookups (`inaccuracy_count(fen, played_uci)`, `cards_at(fen)`) are injected; persistence and Anki actions happen in the pipeline.
+
+The rules were derived from a real game (Dutch Defence, user Black): 13...O-O (125 cp) is a clear mistake; 5...d6 (~40 cp at depth 22, only 1-26 cp at depths 10-18) is a recurring inaccuracy in that line and should become a card once it repeats.
 
 ## Goals / Non-Goals
 
 **Goals:**
-- Pure, deterministic orchestration, fully testable with fake provider and fake engine.
-- No engine call for user moves that are book moves.
-- Typical runtime of a few seconds per game at depth 18.
+- Deterministic, fully testable orchestration with fake provider/engine/lookups.
+- Reliable classification near the thresholds despite engine depth noise.
+- A few seconds per game on average.
 
 **Non-Goals:**
-- Persisting results or creating cards (pipeline phase).
-- Judging opponent moves or any move after the user's first mistake or after the maximum opening ply.
-- Parallel analysis of several games.
+- Writing to the database or Anki (pipeline).
+- Judging opponent moves, or any move after the opening window.
 
 ## Decisions
 
-### Traversal (decided with the user)
+### Traversal
 ```
-board = start; theory_exit = None
-for ply, move in mainline (ply 1-based):
-    if ply > max_opening_ply: break
-    if move is by opponent: board.push(move); continue
-    book = provider.get_book_moves(board)            # filtered by min_master_games
-    if book and move in book: board.push(move); continue          # accepted, no engine
-    if theory_exit is None:
-        theory_exit = (ply, "user" if book else "opponent")
-    reference_source = "book" if book else "engine"
-    result = evaluate(board, move, book)              # two-stage, see below
-    if result.loss >= threshold: return BAD_DEVIATION(ply, result, reference_source, theory_exit)
-    board.push(move)
-return NO_MISTAKE(theory_exit)   or NO_USER_MOVES if the user made no move
+card_event = None
+for each user move (ply <= max_opening_ply):
+    if cards_at(fen): record visit(ply, fen, played)          # always, also after card_event
+    if card_event: continue                                     # only visits after the event
+    book = provider.get_book_moves(fen)                         # >= min_master_games
+    if book and played in book: continue                        # accepted, no engine
+    note theory exit on first such move (by user if book else opponent)
+    judged = evaluate(board, played, book)                      # staged, see below
+    if judged.loss >= mistake_threshold:  card_event = (MISTAKE, judged)
+    elif judged.loss >= inaccuracy_threshold:
+        record inaccuracy
+        if inaccuracy_count(fen, played) + 1 >= habit_repeat_count: card_event = (HABIT, judged)
+outcome = card_event ? card_event : no_mistake / no_user_moves
 ```
-- The book is checked per position, so transpositions back into known positions return to book mode automatically.
-- `theory_exit.by = "opponent"` means: the position before the user's move had no book moves (an opponent move, or theory simply thinning out, left the book). `"user"` means the user played a non-book move in a book position.
-- Absolute evaluation is ignored: a loss >= threshold in an already winning or losing position is still a mistake.
 
-### Reference move and loss
-- Book mode: rank the book moves plus the played move in one `root_moves` multipv search; reference = highest-ranked book move.
-- Engine mode: reference = engine best move from an unrestricted multipv-5 search (`top_moves`); played move scored with a `root_moves=[played]` search at the same depth unless it is among the top 5.
-- loss = max(0, score(reference) - score(played)), mover's perspective. If the played move is the reference, loss = 0 without a second search.
+### Combined search (fixes inconsistent numbers seen in the example game)
+- Book mode: one search with `root_moves = book moves + played`, multipv = all; reference = best book move.
+- Engine mode: unrestricted multipv-5 search; if the played move is among the lines, use it; otherwise one search with `root_moves = top-5 + played`, and **all** numbers (reference, alternatives, played) come from that single search.
+- loss = max(0, score(reference) - score(played)); `also_fine` = other evaluated moves with loss < inaccuracy threshold.
 
-### Also-fine moves (decided with the user)
-For a mistake, `also_fine` = all evaluated moves other than the reference whose loss relative to the reference is below the threshold: in book mode the ranked book moves, in engine mode the multipv-5 lines. Taken from the deep search. Shown on the card back so the user can grade an alternative answer themselves.
-
-### Two-stage evaluation
-1. Quick check at `quick_check_depth` (default 10).
-2. If quick loss < `deep_check_min_loss_cp` (default 30): accept the move as no mistake.
-3. Otherwise repeat at `engine_depth` (default 18); the deep result alone decides and is the one reported on the card.
-All searches go through the analyzer's evaluation cache.
-
-### Engine state within a game
-One engine instance per run; the hash table is not cleared between the moves of one game (`ucinewgame` only when a new game starts), so successive searches reuse work.
+### Staged evaluation
+1. Quick at `quick_check_depth` (12): loss < `inaccuracy_threshold - verify_margin` (30 - 15 = 15) -> fine, stop.
+2. Normal at `engine_depth` (18): if the loss is not within `verify_margin` (15) of either threshold (i.e. outside 15..65 with defaults), its classification is final.
+3. Verify at `verify_depth` (22): decides the close cases.
+The deepest stage that ran provides all reported numbers. Every stage goes through the evaluation cache, so a recurring position (the typical habit case) is searched deeply only once.
 
 ### Result types
 `OpeningOutcome`: `bad_deviation`, `no_mistake`, `no_user_moves`.
-`DetectionResult(outcome, theory_exit_ply, theory_exit_by, mistake: MistakeResult | None)`.
-`MistakeResult` = fen_before, played (uci, san), reference (uci, san), reference_source (`book`/`engine`), ply, cp_loss, eval_reference, eval_played, mate flags, also_fine (list of san + loss), master_stats (book moves of the position; empty in engine mode).
+`Trigger`: `mistake`, `habit`.
+`DetectionResult(outcome, trigger, theory_exit_ply, theory_exit_by, event: JudgedMove | None, inaccuracies: list[JudgedMove], card_visits: list[CardVisit])`.
+`JudgedMove` = ply, fen_before, played (uci, san), reference (uci, san), reference_source, cp_loss, eval_reference, eval_played, mate flags, also_fine (san, loss), master_stats.
+`CardVisit` = ply, fen, played_uci, card ids at that position.
 
 ### Progress and errors
-The detector calls an optional `on_progress(game_ply)` callback after each judged user move (used by the pipeline for progress display). `OpeningBookUnavailable` and `EngineFailure` propagate; the pipeline keeps the game unprocessed and retries next run.
+`on_progress(ply)` after each judged user move. `OpeningBookUnavailable` / `EngineFailure` propagate; the pipeline keeps the game unprocessed.
 
 ## Risks / Trade-offs
 
-- [Engine work grows from one search per game to up to ~15 user moves] -> Book moves skip the engine; the quick check filters most moves; the evaluation cache removes repeated positions across games; hash reuse within a game. Expected a few seconds per game; depth settings are user-tunable.
-- [Quick check misses a mistake only visible at full depth] -> The deep threshold is set well below the card threshold (30 vs 50) and is configurable; rare in opening positions.
-- [More cards in sharp or one-sided positions] -> Accepted by design (absolute evaluation ignored).
+- [Verification at depth 22 costs time] -> Only for close cases; cached per position; recurring lines are cheap after the first game.
+- [Habit needs a second occurrence] -> Accepted: one-off inaccuracies are treated as noise by design.
+- [Stricter one-card-per-game] -> A later mistake in a game whose card event was a habit is not carded in that game; it will surface in another game.

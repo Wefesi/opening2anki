@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Determines, for each game, the user's first mistake in the opening, judged against master theory where it exists and against Stockfish where it does not, and records where master theory ended.
+Determines, for each game, the user's first card-worthy moment in the opening (a mistake, or an inaccuracy that has become a habit), judged against master theory where it exists and against Stockfish where it does not, and reports theory exit, inaccuracies and visits to positions that already have a card.
 
 ## ADDED Requirements
 
 ### Requirement: Opening window
-The system SHALL only judge the user's moves up to the configured maximum opening ply (default 30, i.e. 15 moves per side). Moves after that ply MUST NOT produce a mistake.
+The system SHALL only judge the user's moves up to the configured maximum opening ply (default 30, i.e. 15 moves per side). Moves after that ply MUST NOT produce a card event, an inaccuracy or a card visit.
 
 #### Scenario: Mistake at the user's 16th move
 - **WHEN** the user plays White, makes no mistake in the first 15 moves and blunders at move 16 (ply 31) with a maximum opening ply of 30
@@ -23,12 +23,8 @@ The system SHALL judge only moves made by the user. Moves by the opponent, inclu
 ### Requirement: Reference mode per position
 For each user move the system SHALL use book mode when the position before the move has at least one book move, and engine mode otherwise. The decision SHALL be made per position, so a transposition back into a known position returns to book mode.
 
-#### Scenario: Book position
-- **WHEN** the position before the user's move has book moves
-- **THEN** the move is judged in book mode
-
-#### Scenario: Position without theory
-- **WHEN** no move in the position before the user's move reaches the minimum master game count
+#### Scenario: Thin theory
+- **WHEN** the position before the user's move occurs in 5 master games and no move in it reaches the minimum of 10
 - **THEN** the move is judged in engine mode
 
 #### Scenario: Transposition back into theory
@@ -36,7 +32,7 @@ For each user move the system SHALL use book mode when the position before the m
 - **THEN** that user move is judged in book mode
 
 ### Requirement: Book moves are accepted
-In book mode a user move that is a book move SHALL be accepted as no mistake without engine evaluation.
+In book mode a user move that is a book move SHALL be accepted as fine without engine evaluation.
 
 #### Scenario: Book move played
 - **WHEN** the user plays a book move
@@ -49,74 +45,91 @@ In book mode the reference move for a non-book user move SHALL be the book move 
 - **WHEN** the position has book moves `Nf3`, `Nc3` and `c4`, the engine ranks `Nf3` highest among them, and the user plays a non-book move
 - **THEN** the reference move is `Nf3`, even if the engine's overall best move is a non-book move
 
-#### Scenario: Engine mode reference
-- **WHEN** a user move is judged in engine mode
-- **THEN** the reference move is the engine's best move and the reference source is `engine`
+### Requirement: Consistent evaluation
+The reference move, the alternative moves and the played move SHALL be evaluated in the same engine search, so that their losses are directly comparable.
 
-### Requirement: First mistake
-The system SHALL compute the centipawn loss of each judged user move relative to its reference move. The first move with a loss greater than or equal to the configured threshold SHALL be the mistake and SHALL end the analysis. A move with a smaller loss SHALL NOT end the analysis. The absolute evaluation of the position MUST NOT influence the decision.
+#### Scenario: Played move outside the engine's top moves
+- **WHEN** in engine mode the played move is not among the engine's five best moves
+- **THEN** the reported scores of the reference, the alternatives and the played move all come from one search that includes the played move
 
-#### Scenario: Sound sideline, later tactic missed
-- **WHEN** the user plays a non-book move at their 4th move with a loss of 20 and misses a tactic at their 9th move with a loss of 250
-- **THEN** the outcome is `bad_deviation` at the 9th move with reference source `engine`
+### Requirement: Move classification
+The system SHALL classify each judged user move by its centipawn loss against the reference move as fine (below the inaccuracy threshold, default 30), inaccuracy (from the inaccuracy threshold up to below the mistake threshold) or mistake (at or above the mistake threshold, default 50). The absolute evaluation of the position MUST NOT influence the classification.
 
-#### Scenario: Loss at threshold
-- **WHEN** the threshold is 50 and a judged move has a loss of exactly 50
-- **THEN** that move is the mistake
+#### Scenario: Clear mistake
+- **WHEN** the user castles at move 13 losing 125 centipawns against the reference move
+- **THEN** the move is a mistake
+
+#### Scenario: Inaccuracy
+- **WHEN** a judged move loses 40 centipawns
+- **THEN** the move is an inaccuracy
 
 #### Scenario: Already winning position
-- **WHEN** the best move keeps +900 for the user, the played move only +600, and the threshold is 50
-- **THEN** that move is the mistake
+- **WHEN** the best move keeps +900 for the user and the played move only +600
+- **THEN** the move is a mistake
 
-#### Scenario: Not punishing an opponent blunder
-- **WHEN** the opponent hangs a piece and the user does not take it, losing 300 centipawns relative to the engine's best move
-- **THEN** that move is the mistake with reference source `engine`
+### Requirement: Staged evaluation
+The system SHALL judge a non-book user move first at the quick-check depth (default 12) and accept it as fine when the quick loss is below the inaccuracy threshold minus the verification margin (default 15). Otherwise it SHALL judge at the engine depth (default 18), and when that loss lies within the verification margin of either threshold, it SHALL judge again at the verification depth (default 22). The deepest evaluation that ran SHALL decide and provide the reported numbers.
 
-### Requirement: No mistake found
-When no judged user move reaches the threshold within the opening window, the outcome SHALL be `no_mistake`. A game in which the user made no move SHALL be classified as `no_user_moves`.
+#### Scenario: Clearly fine at quick depth
+- **WHEN** the quick check reports a loss of 5
+- **THEN** no deeper evaluation runs and the move is fine
+
+#### Scenario: Close case verified
+- **WHEN** the depth-18 loss is 26 and the depth-22 loss is 41
+- **THEN** the move is an inaccuracy
+
+#### Scenario: Clear result at depth 18
+- **WHEN** the depth-18 loss is 125
+- **THEN** no verification runs and the move is a mistake
+
+### Requirement: First card event ends the search
+The first mistake SHALL be a card event with trigger `mistake`. An inaccuracy SHALL be recorded and the search SHALL continue, unless the same inaccuracy (same position and same played move) has already been recorded in earlier games at least the configured repeat count minus one times (default repeat count 2); then it SHALL be a card event with trigger `habit`. The first card event SHALL end the search for card events in that game.
+
+#### Scenario: First occurrence of an inaccuracy
+- **WHEN** the user plays 5...d6 losing 40 centipawns and this inaccuracy was never recorded before, and plays 13...O-O losing 125 centipawns later
+- **THEN** 5...d6 is recorded as inaccuracy and 13...O-O is the card event with trigger `mistake`
+
+#### Scenario: Inaccuracy becomes a habit
+- **WHEN** the user plays 5...d6 in the same position losing 40 centipawns and this inaccuracy was recorded in one earlier game
+- **THEN** 5...d6 is the card event with trigger `habit` and later moves of that game produce no card event
 
 #### Scenario: Clean opening
-- **WHEN** all user moves up to ply 30 are book moves or have losses below the threshold
-- **THEN** the outcome is `no_mistake` and no mistake is reported
+- **WHEN** all user moves up to ply 30 are book moves, fine moves or first-time inaccuracies
+- **THEN** the outcome is `no_mistake`
 
-### Requirement: Two-stage evaluation
-The system SHALL first judge a non-book user move at the configured quick-check depth (default 10). Only when the quick loss is at least the configured deep-check minimum (default 30 centipawns) SHALL the move be judged again at the configured engine depth (default 18), and only the deep result SHALL decide whether the move is a mistake.
+### Requirement: Card position visits
+For every user move within the opening window, including moves after the card event, the system SHALL report when the position before the move is the position of an existing card, together with the move played.
 
-#### Scenario: Clearly fine move
-- **WHEN** the quick check reports a loss of 10
-- **THEN** no full-depth evaluation is run for that move and the move is not a mistake
+#### Scenario: Card position reached again
+- **WHEN** a card exists for the position after 13.Na5 and the user reaches that position in a new game and plays 13...Bd5
+- **THEN** the result reports a visit to that card's position with the move `Bd5`
 
-#### Scenario: Quick check close to threshold, deep check fine
-- **WHEN** the quick check reports a loss of 60 and the full-depth check reports 40 with a threshold of 50
-- **THEN** the move is not a mistake
-
-### Requirement: Theory exit
-The system SHALL record the ply of the first user move that was judged without being a book move and whether theory was left by the user (non-book move in a book position) or by the opponent (no book moves in the position before the user's move). When every user move in the window was a book move, no theory exit SHALL be recorded.
-
-#### Scenario: Opponent leaves theory
-- **WHEN** after the opponent's move at ply 6 the position has no book moves
-- **THEN** the theory exit is ply 7 by the opponent
-
-#### Scenario: User leaves theory
-- **WHEN** the user plays a non-book move at ply 9 in a position with book moves
-- **THEN** the theory exit is ply 9 by the user
-
-### Requirement: Mistake details
-A `bad_deviation` result SHALL contain the position before the mistake, the played and the reference move in standard notation, the reference source (`book` or `engine`), the ply, the centipawn loss, the evaluations of the reference and the played move, the other evaluated moves whose loss is below the threshold (also fine), and the master statistics of the position (empty in engine mode).
+### Requirement: Also-fine moves
+For a card event the system SHALL report the other evaluated moves whose loss against the reference move is below the inaccuracy threshold.
 
 #### Scenario: Alternative good move
-- **WHEN** the reference is `Nf3`, the book move `c4` loses 5 centipawns against it, the user's move loses 120, and the threshold is 50
-- **THEN** the mistake lists `c4` as also fine
+- **WHEN** the reference is `Bd5` and `Be4` loses 22 centipawns against it with an inaccuracy threshold of 30
+- **THEN** `Be4` is reported as also fine
+
+### Requirement: Theory exit
+The system SHALL record the ply of the first user move that was judged without being a book move and whether theory was left by the user (non-book move in a book position) or by the opponent (no book moves in the position before the user's move).
+
+#### Scenario: Opponent leaves theory
+- **WHEN** after the opponent's move 5.c3 at ply 9 the position has no book moves
+- **THEN** the theory exit is ply 10 by the opponent
+
+### Requirement: Event details
+A card event SHALL contain the trigger, the position before the move, the played and the reference move in standard notation, the reference source (`book` or `engine`), the ply, the centipawn loss, the evaluations of the reference and the played move from the user's perspective, the also-fine moves and the master statistics of the position (empty in engine mode). Each recorded inaccuracy SHALL contain the same move details.
 
 #### Scenario: Playing as Black
-- **WHEN** the user plays Black and the mistake is the user's 5th move
-- **THEN** the reported ply is 10 and the position has Black to move
+- **WHEN** the user plays Black and the card event is the user's 13th move
+- **THEN** the reported ply is 26 and the position has Black to move
 
 ### Requirement: Progress reporting
-The system SHALL report progress after each judged user move so that callers can display how far the analysis of a game has advanced.
+The system SHALL report progress after each judged user move.
 
 #### Scenario: Progress callback
-- **WHEN** a game with 12 user moves in the opening window is analysed
+- **WHEN** a game is analysed
 - **THEN** progress is reported for each judged move up to the end of the analysis
 
 ### Requirement: Analysis errors
