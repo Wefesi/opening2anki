@@ -24,6 +24,8 @@ jobs:
     env:
       # Coverage, diff coverage and engine tests run on Ubuntu only (Stockfish is installed there).
       FULL: ${{ matrix.os == 'ubuntu-latest' }}
+      # Pinned official release: same engine version in every run, cached after the first download.
+      STOCKFISH_VERSION: sf_19
     steps:
       - uses: actions/checkout@v7
         with:
@@ -37,12 +39,31 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Stockfish
+      - name: Restore Stockfish
+        id: stockfish-cache
+        if: env.FULL == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/stockfish
+          key: stockfish-${{ env.STOCKFISH_VERSION }}-linux-x86-64
+
+      - name: Download Stockfish
+        if: env.FULL == 'true' && steps.stockfish-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/stockfish.tar.gz" \
+            "https://github.com/official-stockfish/Stockfish/releases/download/${STOCKFISH_VERSION}/stockfish-linux-x86-64-universal.tar.gz"
+          mkdir -p "$RUNNER_TEMP/stockfish" "$HOME/stockfish"
+          tar -xzf "$RUNNER_TEMP/stockfish.tar.gz" -C "$RUNNER_TEMP/stockfish"
+          # The executable is the only file named stockfish* without an extension.
+          binary=$(find "$RUNNER_TEMP/stockfish" -type f -name 'stockfish*' ! -name '*.*' | head -n 1)
+          test -n "$binary"
+          install -m 755 "$binary" "$HOME/stockfish/stockfish"
+
+      - name: Add Stockfish to PATH
         if: env.FULL == 'true'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y stockfish
-          echo "/usr/games" >> "$GITHUB_PATH"
+          echo "$HOME/stockfish" >> "$GITHUB_PATH"
+          echo quit | "$HOME/stockfish/stockfish"
 
       - name: Lint and format
         run: npx biome ci .

@@ -30,4 +30,4 @@ Order: change 5 of 16. Depends on `add-persistence`, `add-opening-book` (positio
 - Code: `backend/src/analysis/engine_analyzer.ts`, `backend/test/engine-analyzer.test.ts`, Vitest skip helper for Stockfish-dependent tests.
 - Data: new `engine_cache` table with its own migration; `docs/db_schema.md`.
 - External: Stockfish binary installed by the user (`STOCKFISH_PATH`, `ENGINE_THREADS`, `ENGINE_HASH_MB`).
-- CI: engine tests run on Ubuntu (Stockfish via apt), skipped elsewhere.
+- CI: engine tests run on Ubuntu (pinned, cached official Stockfish release), skipped elsewhere.

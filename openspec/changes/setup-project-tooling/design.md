@@ -45,7 +45,7 @@ Documented in `docs/licensing.md` and `CLAUDE.md`:
 - History: the original `LICENSE` ("MIT License" heading only) was incomplete; it was briefly replaced on `main` by PolyForm Noncommercial 1.0.0 and is now the complete MIT text, before any code was merged.
 
 ### CI
-GitHub Actions on push and pull_request to `main`; job `backend` with matrix `windows-latest` + `macos-latest` + `ubuntu-latest` with Node 24: `npm ci`, `npx biome check`, `npm run typecheck -w backend`, `npm test -w backend`. Ubuntu additionally: Stockfish via apt, coverage thresholds, diff coverage on pull requests, coverage table to `$GITHUB_STEP_SUMMARY`, HTML report as artifact. Job `licenses` (ubuntu): licence check, result in the summary. No external services.
+GitHub Actions on push and pull_request to `main`; job `backend` with matrix `windows-latest` + `macos-latest` + `ubuntu-latest` with Node 24: `npm ci`, `npx biome check`, `npm run typecheck -w backend`, `npm test -w backend`. Ubuntu additionally: Stockfish as a pinned official release (`STOCKFISH_VERSION`, e.g. `sf_19`) downloaded from GitHub and kept in `actions/cache` (the apt package came from a slow mirror and its version changes with the runner image), coverage thresholds, diff coverage on pull requests, coverage table to `$GITHUB_STEP_SUMMARY`, HTML report as artifact. Job `licenses` (ubuntu): licence check, result in the summary. No external services.
 
 ## Risks / Trade-offs
 
