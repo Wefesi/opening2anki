@@ -20,4 +20,4 @@
 ## 4. Documentation and CI
 
 - [x] 4.1 Update `README.md` and `docs/project_overview.md` (TypeScript stack, Node 24 LTS, npm commands, no Python, no repertoire, manual sync); verify by reading both files
-- [ ] 4.2 Add `.github/workflows/ci.yml` (jobs `backend` matrix Windows/macOS/Ubuntu with Node 24, coverage + diff coverage + Stockfish on Ubuntu, `licenses`; summaries and artifacts); verify the PR shows green runs on all three OSes, the coverage summary, and that a deliberately untested function on a test branch fails the diff check
+- [x] 4.2 Add `.github/workflows/ci.yml` (jobs `backend` matrix Windows/macOS/Ubuntu with Node 24, coverage + diff coverage + Stockfish on Ubuntu, `licenses`; summaries and artifacts); verify the PR shows green runs on all three OSes, the coverage summary, and that a deliberately untested function on a test branch fails the diff check
