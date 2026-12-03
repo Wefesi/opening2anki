@@ -18,10 +18,14 @@ The repository SHALL run automated lint, format and test checks for the backend 
 - **THEN** the CI run for that pull request is reported as failed
 
 ### Requirement: Cross-platform test execution
-The backend checks SHALL run on Windows and on Linux with every supported Node.js LTS version (22 and 24 as declared by the project).
+The backend checks SHALL run on Windows, on macOS and on Linux with the supported Node.js LTS version (24, as declared by the project).
 
 #### Scenario: Windows-only failure
 - **WHEN** a test fails only on Windows
+- **THEN** the CI run is reported as failed
+
+#### Scenario: macOS-only failure
+- **WHEN** a test fails only on macOS
 - **THEN** the CI run is reported as failed
 
 ### Requirement: Engine-dependent tests

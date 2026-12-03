@@ -1,19 +1,51 @@
 # opening2anki
 
-A personal spaced-repetition tool that analyzes the opening phase of your chess games to detect the first bad deviation from opening theory and automatically generates Anki flashcards via AnkiConnect.
+opening2anki imports your chess games from Lichess, Chess.com or PGN files, finds your first mistake in the opening and turns it into an Anki card. On the card you play the correct move on a board. Once you play it in 3 games in a row, the card is suspended.
 
-## Directory Structure
+- Moves are judged against the Lichess Masters database; where no master theory exists, Stockfish decides.
+- At most one card per game, and only from the opening (the first 30 half-moves by default).
+- Anki does all reviewing and scheduling. opening2anki only adds cards and suspends or unsuspends its own cards.
+- Games are fetched when you start a sync; nothing runs in the background.
 
-- `backend/`: FastAPI backend, Stockfish analysis engine, opening book providers, and tests
-- `frontend/`: Vite + React dashboard UI
-- `anki/`: Anki note-type template definition
-- `examples/`: Sample PGN files
-- `docs/`: Architecture, database schema, and project documentation
+**Status:** in development. The tooling is in place; the features follow in the order listed in [CLAUDE.md](CLAUDE.md).
 
+## Requirements
+
+- [Node.js](https://nodejs.org/) 24 LTS
+- [Stockfish](https://stockfishchess.org/), installed separately and on your `PATH`
+- [Anki](https://apps.ankiweb.net/) with the [AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on
+
+opening2anki runs on your own computer against your own Anki. There is no hosted version.
+
+## Development
+
+```bash
+npm ci                    # install exact versions from package-lock.json
+npx biome check .         # lint and format check (npx biome check --write . to fix)
+npm run typecheck         # TypeScript in all workspaces
+npm test                  # Vitest in all workspaces
+npm run test:coverage -w backend   # backend coverage, fails below 85 %
+npm run licenses          # dependency licence check
+```
+
+Run all of them before you commit. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute.
+
+## Directory structure
+
+- `backend/`: Node.js backend (TypeScript): import, analysis, Anki cards, REST API, command line
+- `frontend/`: React dashboard
+- `board/`: shared chess board module for the cards and the dashboard (added later)
+- `e2e/`: end-to-end tests (added later)
+- `anki/`: Anki note type definition
+- `scripts/`: repository scripts (licence check, diff coverage)
+- `examples/`: sample PGN files
+- `docs/`: [component overview](docs/project_overview.md), [database schema](docs/db_schema.md), [licensing](docs/licensing.md)
+- `openspec/`: planned changes and specifications
+
+## Third-party files
+
+No third-party files are bundled yet. Dependencies installed through npm keep their own licence files; see [docs/licensing.md](docs/licensing.md) for the licence policy.
 
 ## License
 
-opening2anki is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE).
-
-- You may use, change and share it, and reuse parts of it in your own projects, as long as it is not for a commercial purpose (personal use, study, hobby projects, non-profit organisations are fine).
-- Commercial use, including running it as a paid or ad-funded service, is not covered by the license. For a commercial license, contact the copyright holder via GitHub ([@Wefesi](https://github.com/Wefesi)).
+opening2anki is open source under the [MIT License](LICENSE). You may use, change and share it for any purpose, including commercially, as long as you keep the copyright and licence notice.

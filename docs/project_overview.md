@@ -1,60 +1,55 @@
-# opening2anki – Component Overview (with AnkiConnect & Master Database)
+# opening2anki - Component Overview
 
-Architecture overview: Instead of building a custom scheduling and review engine, **Anki** (via AnkiConnect) handles flashcard storage and spaced-repetition scheduling. The application focuses on game ingestion, opening analysis, and card generation.
+opening2anki imports your chess games, finds your first mistake in the opening and creates one Anki card for it via AnkiConnect. Anki stores the cards and does all scheduling and reviewing; the app never implements its own review UI.
 
-### Core Card-Creation Principles:
-- **Zero-Config Opening Analysis:** No manual repertoire setup required by default.
-- **Master Opening Database + Stockfish:** Played moves are matched against a Master Games Opening Database (e.g., Lichess Masters Explorer API / Polyglot book with local SQLite caching).
-- **First Bad Deviation in Opening:** When a move leaves established theory, Stockfish calculates the centipawn loss. If it exceeds a configurable threshold (inaccuracy/mistake), exactly **one** Anki card is created for that position (first opening mistake of the game).
-- **No Midgame/Endgame Blunder Cards:** Once the opening phase concludes (or the first deviation occurs), no further cards are generated for that game.
-- **Modularity:** Opening theory queries use a modular `OpeningBookProvider` interface, allowing optional personal repertoire trees (PGN) to be plugged in seamlessly.
+## Card rules
 
-## Analysis Pipeline
+- **Master theory first:** played moves are compared with the Lichess Masters database (cached locally). Where no master theory exists, Stockfish judges the move.
+- **At most one card per game:** the first card event within the opening window (`max_opening_ply`, default 30): a mistake (>= 50 cp loss) or a habit (the same inaccuracy of 30-49 cp in the same position for the second time).
+- **No middlegame or endgame cards:** nothing after the opening window produces a card.
+- **Mastery:** a card is suspended once you play the correct move in 3 games in a row, and unsuspended if you repeat the mistake.
+- **No setup needed:** there is no personal opening file to maintain; theory lookups go through the `OpeningBookProvider` interface, whose only source is the Lichess Masters database.
 
-| Component | Responsibility | Technology |
-|---|---|---|
-| PGN Importer | Ingests PGN files/strings, normalizes games | Python, `python-chess` |
-| Opening Book Provider | Modular interface: Master Database (Lichess Masters API + local cache) or optional personal repertoire | Python (`OpeningBookProvider` interface) |
-| Engine Analyzer | Calculates centipawn loss & best moves when leaving theory | Stockfish (binary) + `python-chess` UCI wrapper |
-| Deviation Detector | Identifies the first bad opening deviation (book exit + CP loss $\ge$ threshold) | Python |
-| Card Generator | Builds question/answer card content with board diagram (SVG before deviation) | Python, `python-chess` SVG export |
+## Analysis pipeline
 
-## Integration & Automation
+| Component             | Responsibility                                                  | Technology                           |
+| --------------------- | --------------------------------------------------------------- | ------------------------------------ |
+| PGN importer          | Reads PGN files and strings, names openings, checks eligibility | TypeScript, `chess.js`               |
+| Opening book provider | Master theory per position, with a local cache                  | Lichess Masters API, SQLite cache    |
+| Engine analyzer       | Centipawn loss and best moves outside theory                    | Stockfish (separate binary) over UCI |
+| Deviation detector    | First mistake or habit within the opening window                | TypeScript (pure functions)          |
+| Card generator        | Card content, board images, interactive board                   | TypeScript, shared `board/` module   |
 
-| Component | Responsibility | Technology |
-|---|---|---|
-| Platform Client | Fetches new games from Lichess / Chess.com | Python `requests`, Lichess / Chess.com REST API |
-| Sync Service | Triggers the pipeline periodically or on-demand | `APScheduler` or cron job |
-| AnkiConnect Client | Creates/updates notes in Anki without altering scheduling state | Python `requests` → AnkiConnect add-on (`localhost:8765`) |
+## Integration
 
-## Data Persistence
+| Component        | Responsibility                                                                                    | Technology                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Platform clients | Fetch new games from Lichess and Chess.com                                                        | Lichess and Chess.com public APIs                      |
+| Sync service     | Imports and processes new games when you start a sync (dashboard or CLI); no background scheduler | TypeScript                                             |
+| Card target      | Adds notes and suspends/unsuspends cards for mastery, never changes scheduling                    | `CardTarget` interface, AnkiConnect (`localhost:8765`) |
 
-| Component | Responsibility | Technology |
-|---|---|---|
-| `games` | Ingested games and processing status | SQLite |
-| `opening_cache` | Cache for Master DB position queries & theoretical stats | SQLite |
-| `repertoires` / `repertoire_entries` | *(Optional)* Repertoire variation trees for users providing custom PGNs | SQLite |
-| `card_mapping` | Stable ID (hash of FEN + move + type) → Anki note ID, preventing duplicate cards | SQLite |
-| Anki Collection | Flashcard content and full spaced-repetition scheduling (SM-2/FSRS) | Anki itself (`.anki2`), local desktop |
+## Data
 
-**Why SQLite:** Fits the self-hosted, zero-config distribution model (no separate database server required). All access goes through `SQLModel` / `SQLAlchemy` ORM classes, making a future Postgres migration a one-line connection string change if ever needed.
+| Store           | Content                                                             | Technology                              |
+| --------------- | ------------------------------------------------------------------- | --------------------------------------- |
+| App database    | Games, opening cache, evaluation cache, cards, sync state, settings | SQLite via Drizzle ORM (better-sqlite3) |
+| Anki collection | Card content, review history and scheduling                         | Anki with the AnkiConnect add-on        |
 
-## Dashboard UI (Graphical)
+SQLite needs no separate database server. All access goes through Drizzle ORM, with the schema defined in `backend/src/db/schema.ts` and migrations generated by drizzle-kit.
 
-| Component | Responsibility | Technology |
-|---|---|---|
-| Dashboard API | Exposes sync, game analysis, settings, and statistics | FastAPI |
-| Dashboard UI | Graphical interface: trigger syncs, inspect analyzed games & deviations, configure thresholds | React (Vite) + Tailwind CSS, `Recharts` for charts |
+## Dashboard
 
-## Packaging & Sharing (Open-Source Tool)
+| Component | Responsibility                                     | Technology                           |
+| --------- | -------------------------------------------------- | ------------------------------------ |
+| REST API  | Sync, games, cards, settings, statistics           | Fastify                              |
+| Dashboard | First start, overview, settings, games, statistics | React (Vite), shared `board/` module |
 
-To allow other users to clone and run the tool locally with their own Anki + Stockfish:
+## Toolchain
 
-| Component | Purpose |
-|---|---|
-| `README.md` | Setup steps, prerequisites (Python, Stockfish binary, Anki + AnkiConnect add-on), quickstart |
-| `config.yaml` / `.env` | User config: Lichess/Chess.com usernames, threshold settings, Stockfish path, Anki deck name |
-| `pyproject.toml` | Packaging (`pip install -e .`), dependency declarations (`python-chess`, `requests`, etc.) |
-| Anki Note Type Template | Included `.json` definition for the card format (board diagram, played move, correct move, stats) |
-| License (e.g., MIT) | Open-source distribution license |
+- TypeScript end to end, Node.js 24 LTS, npm workspaces: `backend`, `frontend`, `board`, `e2e`.
+- Biome for lint and format, Vitest for tests and coverage, Playwright for end-to-end tests.
+- Dependencies must allow commercial use; see [licensing.md](licensing.md).
 
+## Running it yourself
+
+Every user installs opening2anki locally and runs it against their own Anki (with AnkiConnect) and Stockfish. See the [README](../README.md) for setup and commands.
