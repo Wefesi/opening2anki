@@ -3,7 +3,7 @@
 ## 1. Repository housekeeping
 
 - [ ] 1.1 Remove the Python placeholder backend (`backend/app/`, `backend/pyproject.toml`, `backend/tests/`) and the repertoire placeholders (`RepertoireBrowser.tsx`, `RepertoireTree.tsx`); rename `frontend/package.json` to `opening2anki-frontend` and the `anki/note_type.json` name to "opening2anki Card"; verify `git grep -i -e "opening.trainer" -e repertoire -e "\.py"` finds nothing outside `openspec/`
-- [ ] 1.2 Replace `LICENSE` with the unmodified PolyForm Noncommercial License 1.0.0 text (from polyformproject.org) plus the required notice for "Simon Felix Wenzel"; set `"license": "PolyForm-Noncommercial-1.0.0"` and `"private": true` in every workspace `package.json`; add `CONTRIBUTING.md` (contributor licence grant incl. commercial relicensing by the copyright holder) and `.github/pull_request_template.md` with the confirmation checkbox; add a short "License" section to the README (source-available, noncommercial, contact for commercial licences); verify the licence text against the official version and that GitHub shows the licence after merge
+- [ ] 1.2 (`LICENSE` and the README "License" section are already in place since the licence switch on `main`.) Set `"license": "PolyForm-Noncommercial-1.0.0"` and `"private": true` in every workspace `package.json`; add `CONTRIBUTING.md` (contributor licence grant incl. commercial relicensing by the copyright holder) and `.github/pull_request_template.md` with the confirmation checkbox; verify every `package.json` carries the SPDX id and that the PR template shows the checkbox
 - [ ] 1.3 Rewrite `.gitignore` for Node (node_modules, dist, coverage, `.env`, data files); verify `git status` is clean after a full install and test run
 
 ## 2. Toolchain

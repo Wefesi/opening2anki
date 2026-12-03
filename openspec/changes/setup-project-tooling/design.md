@@ -42,7 +42,7 @@ Documented in `docs/licensing.md` and `CLAUDE.md`:
 - Not an OSI "open source" licence: README and docs call the project "source-available" and explain the licence in plain words.
 - Contributions: `CONTRIBUTING.md` states that contributors license their contributions under the project licence **and** grant the copyright holder a perpetual, irrevocable right to use and relicense them, including commercially; the PR template contains a checkbox confirming this. Without such a grant, outside contributions would block the owner's own commercial use.
 - Compatibility: all dependencies are permissively licensed (licence policy), so they may be used in a noncommercial-licensed project; their own licence files stay with them. The licence check skips the project's own workspaces (`opening2anki*` packages).
-- The previous incomplete `LICENSE` ("MIT License" heading only) granted no clear rights; it is replaced before any substantial code is merged.
+- The previous incomplete `LICENSE` ("MIT License" heading only) granted no clear rights; it was replaced directly on `main` by the official PolyForm Noncommercial 1.0.0 text (checked against the SPDX licence list) before any code was merged.
 
 ### CI
 GitHub Actions on push and pull_request to `main`; job `backend` with matrix `windows-latest` + `ubuntu-latest` x Node 22 / 24: `npm ci`, `npx biome check`, `npm run typecheck -w backend`, `npm test -w backend`. Ubuntu / Node 24 additionally: Stockfish via apt, coverage thresholds, diff coverage on pull requests, coverage table to `$GITHUB_STEP_SUMMARY`, HTML report as artifact. Job `licenses` (ubuntu): licence check, result in the summary. No external services.
