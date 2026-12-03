@@ -15,7 +15,7 @@ See proposal.md. Backend (Fastify, TypeScript), dashboard (Vite build output) an
 ## Decisions
 
 ### Production build (`npm run build`)
-`scripts/build.ts`: (1) build `board/` (Anki bundle), (2) build the dashboard (`frontend/dist`), (3) bundle the backend with esbuild into `dist/app/opening2anki.mjs` (Node 22 target, ESM, better-sqlite3 kept external), (4) copy `backend/drizzle/` (migrations), `anki/` (note type, media), opening data and `frontend/dist` to `dist/app/`. The backend resolves these paths relative to its own file (`import.meta.url`), so it runs from any folder.
+`scripts/build.ts`: (1) build `board/` (Anki bundle), (2) build the dashboard (`frontend/dist`), (3) bundle the backend with esbuild into `dist/app/opening2anki.mjs` (Node 24 target, ESM, better-sqlite3 kept external), (4) copy `backend/drizzle/` (migrations), `anki/` (note type, media), opening data and `frontend/dist` to `dist/app/`. The backend resolves these paths relative to its own file (`import.meta.url`), so it runs from any folder.
 
 ### Serving the dashboard
 `@fastify/static` serves `dist/app/public` at `/` with SPA fallback to `index.html` for non-`/api` paths. If the folder is missing (developer clone without build), `/` returns a small HTML page explaining `npm run build`; the API keeps working.
@@ -26,7 +26,7 @@ See proposal.md. Backend (Fastify, TypeScript), dashboard (Vite build output) an
 ### Start files and browser
 - `opening2anki serve` waits until `/api/health` answers, then opens `http://127.0.0.1:<port>` with `open`. `--no-browser` disables this (CI, tests).
 - If the port is busy, `serve` probes `/api/health`: an answering opening2anki instance -> open the browser and exit 0 (second double-click just shows the dashboard); anything else -> error, exit 1.
-- Start files check for `node` (>= 22) and run `node app/opening2anki.mjs serve` (release package) or `node dist/app/opening2anki.mjs serve` (built clone). Missing or too old Node -> the window explains how to install the LTS version (link to nodejs.org) and waits for a key press. The console window shows the log; closing it stops the app.
+- Start files check for `node` (>= 24) and run `node app/opening2anki.mjs serve` (release package) or `node dist/app/opening2anki.mjs serve` (built clone). Missing or too old Node -> the window explains how to install the LTS version (link to nodejs.org) and waits for a key press. The console window shows the log; closing it stops the app.
   - Windows `start-opening2anki.bat`; macOS `start-opening2anki.command`; Linux `start-opening2anki.sh` (executable bits set in git and in the zip).
 - Alternatives rejected for v1: a tray icon or native window, a single executable (Node SEA is not yet suitable with native modules), installers.
 

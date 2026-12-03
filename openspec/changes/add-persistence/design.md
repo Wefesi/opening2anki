@@ -51,6 +51,6 @@ The database handle and user settings are always passed in (an `AppContext` obje
 
 ## Risks / Trade-offs
 
-- [better-sqlite3 is a native module] -> Prebuilt binaries for Windows, macOS and Linux on current Node LTS; CI covers Windows and Linux; release zips are built per OS.
+- [better-sqlite3 is a native module] -> Prebuilt binaries for Windows, macOS and Linux on Node 24 LTS; CI covers Windows, macOS and Linux; release zips are built per OS.
 - [A migration fails on a user's database] -> Automatic backup copy before migrating; the error message names the backup file.
 - [Settings seeded once from env] -> README and the settings page state that the DB wins after first start.

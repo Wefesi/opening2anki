@@ -14,7 +14,7 @@ Order: change 15 of 16. Depends on `add-dashboard-insights` (complete UI).
 - Release packages per operating system (Windows, macOS, Linux zip) containing the build, the production dependencies for that system (incl. the native SQLite module) and the start file; users only need Node.js LTS.
 - Double-click start files for Windows, macOS and Linux that check for Node.js, start the app and open the dashboard in the default browser; starting again while the app runs just opens the dashboard.
 - README: pitch, features, prerequisites (Node.js LTS, Stockfish, Anki + AnkiConnect, optional Lichess token), installation per OS, configuration reference, first-sync workflow, troubleshooting, third-party components.
-- End-to-end runs against the built app, and a smoke test on clean Windows and Linux environments.
+- End-to-end runs against the built app, and a smoke test on clean Windows and Linux environments (macOS best effort).
 
 ## Capabilities
 

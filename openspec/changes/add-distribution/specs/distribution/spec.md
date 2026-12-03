@@ -21,7 +21,7 @@ The repository SHALL provide a start file for Windows, macOS and Linux that star
 - **THEN** a console window shows the server log and the default browser opens the dashboard
 
 #### Scenario: Installation incomplete
-- **WHEN** the user double-clicks the start file without Node.js 22 or newer installed
+- **WHEN** the user double-clicks the start file without Node.js 24 or newer installed
 - **THEN** the window shows how to install the Node.js LTS version and stays open until a key is pressed
 
 ### Requirement: Ready-to-run release packages
@@ -39,7 +39,7 @@ When the dashboard has not been built, the application SHALL still serve the API
 - **THEN** a page explains the build command and `/api/health` still answers ok
 
 ### Requirement: Supported platforms
-The application SHALL run on Windows 10/11, macOS and Linux with an installed Node.js LTS (22 or newer) and without requiring Python, a compiler, WSL, Docker or a database server.
+The application SHALL run on Windows 10/11, macOS and Linux with an installed Node.js LTS (24 or newer) and without requiring Python, a compiler, WSL, Docker or a database server.
 
 #### Scenario: Fresh Windows machine
 - **WHEN** a user with Node.js LTS, Stockfish and Anki installed downloads the Windows release package and follows the README

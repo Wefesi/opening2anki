@@ -13,7 +13,7 @@
 - [ ] 1.4 Implement the typed API client (`types.ts`, error parsing into the backend error format) and react-query setup; verify a vitest unit test for error parsing
 - [ ] 1.5 Add a style check script (`npm run lint:style`) that fails on raw colour values or default Tailwind colour classes outside the token file, `bg-gradient-*`/`gradient` utilities, `transition: all` and emoji in `src/`; verify it passes on the code base and fails on a sample violation of each rule
 - [ ] 1.6 Configure Vitest coverage (v8, lcov, thresholds 70 %) and the diff-coverage script at 80 % for pull requests; verify `npm run test -- --coverage` reports and enforces the threshold
-- [ ] 1.7 Extend `.github/workflows/ci.yml` with the frontend job (lint, style check, typecheck, test with coverage, build on Windows and Ubuntu; threshold and diff check on Ubuntu, summary and HTML report); verify a green run and a failing run for a deliberately untested function
+- [ ] 1.7 Extend `.github/workflows/ci.yml` with the frontend job (lint, style check, typecheck, test with coverage, build on Windows, macOS and Ubuntu; threshold and diff check on Ubuntu, summary and HTML report); verify a green run and a failing run for a deliberately untested function
 
 ## 1b. End-to-end test infrastructure
 
