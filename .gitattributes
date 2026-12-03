@@ -1,0 +1,6 @@
+# Keep LF line endings on every platform: Biome and the Windows CI checkout expect LF.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary

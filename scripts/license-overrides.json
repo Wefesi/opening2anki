@@ -1,0 +1,13 @@
+{
+  "packages": {
+    "spdx-exceptions": {
+      "license": "CC-BY-3.0",
+      "reason": "SPDX exception list (data), pulled in by the licence checker (dev only, not shipped). CC-BY-3.0 allows commercial use with attribution."
+    },
+    "spdx-ranges": {
+      "license": "(MIT AND CC-BY-3.0)",
+      "reason": "SPDX licence ranges (code MIT, data CC-BY-3.0), pulled in by the licence checker (dev only, not shipped). CC-BY-3.0 allows commercial use with attribution."
+    }
+  },
+  "mplTestTools": []
+}

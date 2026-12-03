@@ -9,12 +9,12 @@ Order: change 1 of 16 (no dependencies).
 ## What Changes
 
 - **BREAKING** (repository only): replace the Python placeholder backend (`backend/app`, `pyproject.toml`, Python tests) with a TypeScript workspace `backend/`.
-- npm workspaces monorepo: `backend`, `frontend`, `board`, `e2e` (later changes fill them); Node.js 24 LTS (22 supported), TypeScript strict, committed `package-lock.json`.
+- npm workspaces monorepo: `backend`, `frontend`, `board`, `e2e` (later changes fill them); Node.js 24 LTS only, TypeScript strict, committed `package-lock.json`.
 - Biome for lint and format; Vitest for tests with branch coverage (backend: total at least 85 %, changed lines at least 90 % on pull requests via a small own diff-coverage script).
 - Licence policy for dependencies and an automated licence check (allowlist) in CI.
-- Rename consistently to `opening2anki` (package names, Anki note type name); license the project under the **PolyForm Noncommercial License 1.0.0** (decided with the user: anyone may use, modify, share and build parts into their own projects, but not for commercial purposes; the copyright holder keeps all commercial rights), with a contributor licence grant in `CONTRIBUTING.md`.
+- Rename consistently to `opening2anki` (package names, Anki note type name); license the project under the **MIT License** (decided with the user: anyone may use, modify and share it, including commercially), with contribution terms in `CONTRIBUTING.md`.
 - Remove placeholders for out-of-scope features (`repertoire_loader`, `RepertoireBrowser`, `RepertoireTree`) and outdated statements (repertoire tables, APScheduler, Python) from the docs.
-- GitHub Actions CI: lint, format check, type check, tests on Windows and Ubuntu with Node 22 and 24; coverage and licence check; summaries in the run.
+- GitHub Actions CI: lint, format check, type check, tests on Windows, macOS and Ubuntu with Node 24; coverage and licence check; summaries in the run.
 
 ## Capabilities
 

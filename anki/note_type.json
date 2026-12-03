@@ -1,11 +1,8 @@
 {
-  "name": "Opening Trainer Card",
-  "modelName": "Opening Trainer Card",
+  "name": "opening2anki Card",
+  "modelName": "opening2anki Card",
   "css": ".card { font-family: Arial; }",
-  "fields": [
-    { "name": "Question", "ord": 0 },
-    { "name": "Answer", "ord": 1 }
-  ],
+  "fields": [{ "name": "Question", "ord": 0 }, { "name": "Answer", "ord": 1 }],
   "templates": [
     {
       "name": "Card 1",

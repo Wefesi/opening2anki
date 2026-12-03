@@ -1,1 +1,0 @@
-"""Lichess API client placeholder."""

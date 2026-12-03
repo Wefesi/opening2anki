@@ -1,0 +1,5 @@
+{
+  "chess-gpl-lib@3.0.0": { "licenses": "GPL-3.0" },
+  "react@18.3.1": { "licenses": "MIT" },
+  "opening2anki@0.1.0": { "licenses": "UNLICENSED" }
+}
