@@ -36,6 +36,14 @@ Documented in `docs/licensing.md` and `CLAUDE.md`:
 - Every bundled third-party file (data, fonts, scripts) keeps its licence file and is listed in the README.
 `scripts/check-licenses.ts` runs `license-checker-rseidelsohn --json` over all workspaces (production and dev), compares each package's SPDX expression with the allowlist (an `OR` expression passes if one side is allowed; MPL-2.0 passes only for packages not declared directly in a `package.json`, except listed test tools), and fails with package name, version and licence. Unknown licences require an explicit, commented entry in `scripts/license-overrides.json`.
 
+### Project licence: PolyForm Noncommercial 1.0.0 (decided with the user)
+- `LICENSE` contains the unmodified PolyForm Noncommercial License 1.0.0 text with the required notice `Required Notice: Copyright 2026 Simon Felix Wenzel (https://github.com/Wefesi/opening2anki)`. SPDX id `PolyForm-Noncommercial-1.0.0` in every workspace `package.json` (`"private": true` keeps them off the npm registry).
+- Effect: personal, educational, research, hobby and non-profit use, modification, redistribution and reuse of parts are allowed; any commercial use (incl. ad-funded hosting) needs a separate licence from the copyright holder. The copyright holder is not bound by the licence and may run a commercial or ad-funded version.
+- Not an OSI "open source" licence: README and docs call the project "source-available" and explain the licence in plain words.
+- Contributions: `CONTRIBUTING.md` states that contributors license their contributions under the project licence **and** grant the copyright holder a perpetual, irrevocable right to use and relicense them, including commercially; the PR template contains a checkbox confirming this. Without such a grant, outside contributions would block the owner's own commercial use.
+- Compatibility: all dependencies are permissively licensed (licence policy), so they may be used in a noncommercial-licensed project; their own licence files stay with them. The licence check skips the project's own workspaces (`opening2anki*` packages).
+- The previous incomplete `LICENSE` ("MIT License" heading only) granted no clear rights; it is replaced before any substantial code is merged.
+
 ### CI
 GitHub Actions on push and pull_request to `main`; job `backend` with matrix `windows-latest` + `ubuntu-latest` x Node 22 / 24: `npm ci`, `npx biome check`, `npm run typecheck -w backend`, `npm test -w backend`. Ubuntu / Node 24 additionally: Stockfish via apt, coverage thresholds, diff coverage on pull requests, coverage table to `$GITHUB_STEP_SUMMARY`, HTML report as artifact. Job `licenses` (ubuntu): licence check, result in the summary. No external services.
 

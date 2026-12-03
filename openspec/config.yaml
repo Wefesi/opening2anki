@@ -3,6 +3,7 @@ schema: spec-driven
 context: |
   Write all OpenSpec artifacts in English (consistent with the repo docs).
   Self-hosted, single-user tool in v1 (no auth, no separate DB server); TypeScript end to end (Node.js, Fastify, Drizzle ORM on SQLite, chess.js, React). Long-term goal: possibly a public, ad-funded website, so keep extensibility and commercial-use-compatible licences.
+  Project licence: PolyForm Noncommercial 1.0.0 (source-available; commercial use reserved to the copyright holder).
   Anki owns all scheduling: AnkiConnect may only add notes, add missing note-type fields, store own media files and suspend/unsuspend cards for mastery; never alter intervals or review history.
   At most one card per game: the first card event within the opening window (max ply) - a mistake, or an inaccuracy repeated in the same position (habit) - judged against master theory or, where no theory exists, Stockfish; no cards after the window.
   Opening theory lookups go through the OpeningBookProvider interface; the only source is the Lichess Masters DB (no personal repertoire).
