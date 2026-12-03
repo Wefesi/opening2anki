@@ -1,1 +1,0 @@
-"""Sync API routes placeholder."""

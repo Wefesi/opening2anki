@@ -1,1 +1,0 @@
-"""AnkiConnect client placeholder."""
