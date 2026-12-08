@@ -1,13 +1,13 @@
-# Spec Delta
+# persistence Specification
 
 ## Purpose
 
 Defines the local SQLite storage of opening2anki: games and their analysis outcomes, generated cards, sync cursors and user settings, schema migrations, and the uniqueness and integrity guarantees. Feature-specific tables are added by the changes that own them.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Local database initialisation
-The system SHALL store all data in a single local SQLite database at the configured database URL and SHALL create the database and all tables automatically on start. Initialisation MUST be idempotent and MUST NOT delete or alter existing data.
+The system SHALL store all data in a single local SQLite database at the configured database path and SHALL create the database and all tables automatically on start. Initialisation MUST be idempotent and MUST NOT delete or alter existing data.
 
 #### Scenario: First start
 - **WHEN** the application starts and the database file does not exist
