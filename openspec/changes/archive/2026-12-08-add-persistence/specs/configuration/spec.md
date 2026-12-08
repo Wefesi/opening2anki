@@ -11,7 +11,7 @@ The system SHALL read bootstrap settings (database path, Stockfish path, engine 
 
 #### Scenario: No .env file present
 - **WHEN** the application starts without a `.env` file and without related environment variables
-- **THEN** the database is the file `opening2anki.db` in the user's application data folder (on Windows `%APPDATA%\opening2anki\`) and the AnkiConnect URL defaults to `http://localhost:8765`
+- **THEN** the database is the file `opening2anki.db` in the user's application data folder (on Windows `%LOCALAPPDATA%\opening2anki\Data\`) and the AnkiConnect URL defaults to `http://localhost:8765`
 
 #### Scenario: Value overridden in .env
 - **WHEN** `.env` sets `ANKICONNECT_URL=http://127.0.0.1:9999`

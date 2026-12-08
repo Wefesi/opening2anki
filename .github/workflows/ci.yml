@@ -71,6 +71,16 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Migrations match the schema
+        shell: bash
+        run: |
+          npx drizzle-kit generate --config backend/drizzle.config.ts
+          if [ -n "$(git status --porcelain -- backend/drizzle)" ]; then
+            echo "::error::backend/src/db/schema.ts changed without a migration. Run drizzle-kit generate and commit the result."
+            git status --porcelain -- backend/drizzle
+            exit 1
+          fi
+
       - name: Test
         if: env.FULL != 'true'
         run: npm test
