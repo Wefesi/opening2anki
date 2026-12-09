@@ -58,6 +58,8 @@ Per change:
 4. When all tasks are done: `/openspec-archive-change <change-name>` on the same branch, so `openspec/specs/` is updated in the same PR.
 5. Open a PR to `main`; merge with **squash** and a conventional-commit title (e.g. `feat: add game import and opening book`). Release versions are derived from these titles.
 
+**Never commit or archive a change until the user explicitly says so.** Implement and verify the tasks, then stop and wait; the user reviews first and decides when to commit and when to run `/openspec-archive-change`.
+
 Never work on two changes in one branch. Do not push directly to `main` except for small housekeeping (docs, OpenSpec planning edits).
 
 ## Commands

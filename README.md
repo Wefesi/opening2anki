@@ -44,7 +44,11 @@ Run all of them before you commit. See [CONTRIBUTING.md](CONTRIBUTING.md) for ho
 
 ## Third-party files
 
-No third-party files are bundled yet. Dependencies installed through npm keep their own licence files; see [docs/licensing.md](docs/licensing.md) for the licence policy.
+| File                              | Source                                                                                                       | Licence                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `backend/src/data/openings/*.tsv` | Opening names and ECO codes from [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) | CC0-1.0 (`backend/src/data/openings/COPYING.txt`) |
+
+Dependencies installed through npm keep their own licence files; see [docs/licensing.md](docs/licensing.md) for the licence policy.
 
 ## License
 

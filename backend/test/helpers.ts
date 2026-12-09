@@ -54,6 +54,11 @@ export function migrationsWithExtra(sql: string, tag = '9999_test_extra'): strin
   return folder;
 }
 
+/** Path of a PGN test fixture in `test/fixtures/pgn`. */
+export function fixture(name: string): string {
+  return join(import.meta.dirname, 'fixtures', 'pgn', name);
+}
+
 export function sampleGame(overrides: Partial<typeof games.$inferInsert> = {}) {
   return {
     externalId: 'abc123',

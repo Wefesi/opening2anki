@@ -1,0 +1,14 @@
+[Event "Rated Chess960 game"]
+[Site "https://lichess.org/c960AbCd"]
+[Date "2026.11.20"]
+[White "Alice"]
+[Black "fischer_fan"]
+[Result "1-0"]
+[UTCDate "2026.11.20"]
+[UTCTime "12:00:00"]
+[Variant "Chess960"]
+[TimeControl "600+0"]
+[FEN "bbrnkrqn/pppppppp/8/8/8/8/PPPPPPPP/BBRNKRQN w KQkq - 0 1"]
+[SetUp "1"]
+
+1. e4 e5 2. Nc3 Nc6 3. Ne3 Ne6 4. f4 exf4 5. Nf5 Ng5 1-0
