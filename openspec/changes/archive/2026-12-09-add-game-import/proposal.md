@@ -12,7 +12,7 @@ Order: change 3 of 16. Depends on `add-persistence`.
 - Uniform opening names and ECO codes for all games, derived from the moves with the Lichess `chess-openings` dataset (CC0, bundled), independent of the platform's own PGN headers.
 - Eligibility rules deciding which games are analysed: standard chess only, no custom start position, no correspondence, rated games only for platform games, configured time controls only, at least 5 own moves.
 - Duplicate-free storage of imported games, with a content-derived id for manual PGN imports, and an import summary.
-- Replace `examples/sample_repertoire.pgn` with `examples/sample_games.pgn` used for docs and tests.
+- Replace `examples/sample_game.pgn` with `examples/sample_games.pgn` used for docs and tests.
 
 ## Capabilities
 

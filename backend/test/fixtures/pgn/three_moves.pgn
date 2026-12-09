@@ -1,0 +1,11 @@
+[Event "Rated rapid game"]
+[Site "https://lichess.org/Abort123"]
+[Date "2026.11.22"]
+[White "Alice"]
+[Black "quick_quit"]
+[Result "0-1"]
+[UTCDate "2026.11.22"]
+[UTCTime "09:00:00"]
+[TimeControl "600+0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 0-1
