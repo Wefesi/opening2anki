@@ -1,12 +1,19 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { closeDatabase } from '../src/db/client.js';
-import { initDatabase, MigrationError } from '../src/db/migrate.js';
+import { DEFAULT_MIGRATIONS_FOLDER, initDatabase, MigrationError } from '../src/db/migrate.js';
 import { games, settings } from '../src/db/schema.js';
 import { migrationsWithExtra, sampleGame, tempDir, track } from './helpers.js';
 
 const NOW = new Date('2026-12-06T12:00:00.000Z');
+
+/** Tag of the newest shipped migration, the one a backup is named after. */
+const LATEST_TAG = (
+  JSON.parse(readFileSync(join(DEFAULT_MIGRATIONS_FOLDER, 'meta', '_journal.json'), 'utf8')) as {
+    entries: { tag: string }[];
+  }
+).entries.at(-1)?.tag;
 
 function tableNames(db: ReturnType<typeof initDatabase>['db']): string[] {
   return (
@@ -74,7 +81,7 @@ describe('initDatabase', () => {
 
     expect(columnNames(upgraded.db, 'games')).toContain('test_extra');
     expect(upgraded.db.select().from(games).all()).toHaveLength(1);
-    expect(upgraded.backupPath).toBe(`${path}.bak-0000_core_schema-20261206T120000Z`);
+    expect(upgraded.backupPath).toBe(`${path}.bak-${LATEST_TAG}-20261206T120000Z`);
     expect(existsSync(upgraded.backupPath ?? '')).toBe(true);
 
     const backup = track(initDatabase(upgraded.backupPath ?? '', { now: NOW }).db);
@@ -96,7 +103,7 @@ describe('initDatabase', () => {
       error = caught;
     }
     expect(error).toBeInstanceOf(MigrationError);
-    const backupPath = `${path}.bak-0000_core_schema-20261206T120000Z`;
+    const backupPath = `${path}.bak-${LATEST_TAG}-20261206T120000Z`;
     expect((error as MigrationError).backupPath).toBe(backupPath);
     expect((error as Error).message).toContain(backupPath);
     expect(existsSync(backupPath)).toBe(true);

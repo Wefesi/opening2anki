@@ -187,6 +187,7 @@ describe('AppContext', () => {
       engineHashMb: 128,
       ankiConnectUrl: 'http://localhost:8765',
       lichessApiToken: undefined,
+      mastersExplorerUrl: 'https://explorer.lichess.ovh',
       settingSeeds: { chesscom_username: 'carol' },
     };
     const ctx = createAppContext(config, log);

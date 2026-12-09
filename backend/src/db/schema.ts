@@ -135,3 +135,11 @@ export const settings = sqliteTable('settings', {
   valueJson: text('value_json').notNull(),
   updatedAt: text('updated_at').notNull(),
 });
+
+/** Masters database answers per normalised position (raw JSON); filtered on read. */
+export const openingCache = sqliteTable('opening_cache', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  fen: text('fen').notNull().unique(),
+  masterDataJson: text('master_data_json').notNull(),
+  fetchedAt: text('fetched_at').notNull(),
+});
