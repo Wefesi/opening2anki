@@ -37,6 +37,7 @@ describe('loadBootstrapSettings', () => {
     expect(settings.engineThreads).toBe(1);
     expect(settings.engineHashMb).toBe(128);
     expect(settings.lichessApiToken).toBeUndefined();
+    expect(settings.mastersExplorerUrl).toBe('https://explorer.lichess.ovh');
     expect(settings.settingSeeds).toEqual({});
   });
 
@@ -59,10 +60,11 @@ describe('loadBootstrapSettings', () => {
   it('reads overrides from .env', () => {
     const settings = load(
       {},
-      'ANKICONNECT_URL=http://127.0.0.1:9999\nENGINE_THREADS=4\nDATABASE_PATH=D:/chess/o2a.db\n',
+      'ANKICONNECT_URL=http://127.0.0.1:9999\nENGINE_THREADS=4\nDATABASE_PATH=D:/chess/o2a.db\nMASTERS_EXPLORER_URL=http://127.0.0.1:9998\n',
     );
     expect(settings.ankiConnectUrl).toBe('http://127.0.0.1:9999');
     expect(settings.engineThreads).toBe(4);
+    expect(settings.mastersExplorerUrl).toBe('http://127.0.0.1:9998');
     expect(settings.databasePath).toBe(resolve('D:/chess/o2a.db'));
   });
 
@@ -79,6 +81,7 @@ describe('loadBootstrapSettings', () => {
   it('rejects invalid values naming the key', () => {
     expect(() => load({ ENGINE_THREADS: 'many' })).toThrow(ConfigError);
     expect(() => load({ ANKICONNECT_URL: 'not a url' })).toThrow(/ANKICONNECT_URL/);
+    expect(() => load({ MASTERS_EXPLORER_URL: 'explorer' })).toThrow(/MASTERS_EXPLORER_URL/);
   });
 
   it('reads the default .env from the backend folder', () => {

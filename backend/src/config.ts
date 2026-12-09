@@ -59,6 +59,7 @@ export const bootstrapEnvSchema = z.object({
   ENGINE_HASH_MB: positiveInt(128, 65536),
   ANKICONNECT_URL: optionalText.pipe(z.url().optional()),
   LICHESS_API_TOKEN: optionalText,
+  MASTERS_EXPLORER_URL: optionalText.pipe(z.url().optional()),
 });
 
 export const BOOTSTRAP_KEYS = Object.keys(bootstrapEnvSchema.shape);
@@ -72,6 +73,8 @@ export interface BootstrapSettings {
   engineHashMb: number;
   ankiConnectUrl: string;
   lichessApiToken: Secret | undefined;
+  /** Base URL of the Lichess opening explorer (Masters database); overridable for tests. */
+  mastersExplorerUrl: string;
   /** Environment values for user settings, used only to seed an empty settings table. */
   settingSeeds: Record<string, string>;
 }
@@ -84,6 +87,8 @@ export interface LoadOptions {
   /** Per-user data folder; defaults to the OS application data folder. */
   dataDir?: string;
 }
+
+export const DEFAULT_MASTERS_EXPLORER_URL = 'https://explorer.lichess.ovh';
 
 /** Default `.env` location: the backend workspace folder. */
 export const DEFAULT_ENV_FILE = fileURLToPath(new URL('../.env', import.meta.url));
@@ -131,6 +136,7 @@ export function loadBootstrapSettings(options: LoadOptions = {}): BootstrapSetti
     ankiConnectUrl: env.ANKICONNECT_URL ?? 'http://localhost:8765',
     lichessApiToken:
       env.LICHESS_API_TOKEN === undefined ? undefined : new Secret(env.LICHESS_API_TOKEN),
+    mastersExplorerUrl: env.MASTERS_EXPLORER_URL ?? DEFAULT_MASTERS_EXPLORER_URL,
     settingSeeds,
   };
 }

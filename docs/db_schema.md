@@ -9,7 +9,7 @@ The schema is defined once, in `backend/src/db/schema.ts` (Drizzle ORM). This pa
 - Foreign keys are enforced (`PRAGMA foreign_keys = ON`); the journal mode is WAL.
 - Timestamps are ISO-8601 UTC text. Booleans are `0`/`1`.
 
-This change holds the core tables. Feature tables are added later by migrations of the changes that own them: `opening_cache` (opening book), `engine_cache` (engine analysis), `inaccuracies` (game processing), card lifecycle columns and `card_events` (card lifecycle).
+Core tables come from the first migration; feature tables are added by migrations of the changes that own them: `opening_cache` (opening book), `engine_cache` (engine analysis), `inaccuracies` (game processing), card lifecycle columns and `card_events` (card lifecycle).
 
 ## games
 
@@ -93,6 +93,19 @@ User settings, one row per key. Missing keys are added with their default (or a 
 | key        | TEXT (PK)      | Setting name  |
 | value_json | TEXT, not null | Value as JSON |
 | updated_at | TEXT, not null | Last change   |
+
+## opening_cache
+
+Answers of the Lichess Masters database, one row per position, so each position is fetched only once, also across restarts. The raw response is stored and the minimum master games rule is applied on read, so changing that setting needs no refetch. Failed lookups are never stored. There is no expiry; deleting rows forces a refetch.
+
+| Column           | Type           | Description                                                           |
+| ---------------- | -------------- | --------------------------------------------------------------------- |
+| id               | INTEGER (PK)   | Internal id                                                           |
+| fen              | TEXT, unique   | Normalised position: FEN without half-move clock and full-move number |
+| master_data_json | TEXT, not null | Masters database response as JSON (moves with game and result counts) |
+| fetched_at       | TEXT, not null | When the position was fetched                                         |
+
+**Constraint:** `fen` unique.
 
 ## \_\_drizzle_migrations
 

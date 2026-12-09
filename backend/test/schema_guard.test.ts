@@ -41,6 +41,7 @@ describe('schema guards', () => {
     expect(tables.map((table) => table.name).sort()).toEqual([
       'card_mapping',
       'games',
+      'opening_cache',
       'settings',
       'sync_state',
     ]);

@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { type Db, openDatabase } from '../src/db/client.js';
 import { initDatabase } from '../src/db/migrate.js';
-import { cardMapping, games, syncState } from '../src/db/schema.js';
+import { cardMapping, games, openingCache, syncState } from '../src/db/schema.js';
 import { sampleGame, tempDir, track } from './helpers.js';
 
 function sampleCard(overrides: Partial<typeof cardMapping.$inferInsert> = {}) {
@@ -164,6 +164,16 @@ describe('core schema', () => {
         .values(sampleCard({ sourceGameId: 999 }))
         .run(),
     ).toThrow(/FOREIGN KEY/);
+  });
+
+  it('rejects a second opening cache row for the same normalised position', () => {
+    const row = {
+      fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -',
+      masterDataJson: '{"moves":[]}',
+      fetchedAt: '2026-12-01T10:00:00.000Z',
+    };
+    db.insert(openingCache).values(row).run();
+    expect(() => db.insert(openingCache).values(row).run()).toThrow(/UNIQUE constraint/);
   });
 
   it('rejects a duplicate sync cursor for the same account', () => {

@@ -25,7 +25,10 @@ See proposal.md. Depends on `add-persistence` (settings incl. `min_master_games`
 ### Masters provider and cache
 Base URL from the bootstrap setting `MASTERS_EXPLORER_URL` (default `https://explorer.lichess.ovh`; overridable for tests and end-to-end mocks). Request `GET <base>/masters?fen=<fen>&moves=20&topGames=0` with `Authorization: Bearer <token>` when configured. Cache table `opening_cache` (`fen` UNIQUE normalised, `master_data_json`, timestamps; its own generated migration). The cache stores the raw response JSON; the min-games filter is applied on read so changing the setting needs no cache rebuild. Rate limiter: at most 1 request in flight, ~4 requests/s. HTTP 429 -> wait 60 s and retry (max 3 tries); timeouts / 5xx -> exponential backoff, max 3 tries; then raise `OpeningBookUnavailable`. A failed lookup is never cached and never treated as "no book moves".
 
+### Token check (task 1.1, 2026-12-09)
+`GET https://explorer.lichess.ovh/masters?fen=<start FEN>&moves=20&topGames=0` from the user's machine returned HTTP 200 with full move data both without a token and with a valid `LICHESS_API_TOKEN`. The token is therefore optional for the Masters database: it is sent when configured, and the README and `.env.example` describe it as optional (higher rate limits), not as required.
+
 ## Risks / Trade-offs
 
-- [Explorer may require authentication] -> Task 1.1 checks it first; token support is built in; README tells users to create one.
+- [Explorer may require authentication] -> Task 1.1 checks it first; token support is built in. Checked: not required (see "Token check"), so the token stays optional.
 - [Explorer downtime during a sync] -> Lookup raises, the affected games stay unprocessed and are retried next run; no false cards.
