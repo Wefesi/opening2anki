@@ -12,7 +12,7 @@ opening2anki imports your chess games from Lichess, Chess.com or PGN files, find
 ## Requirements
 
 - [Node.js](https://nodejs.org/) 24 LTS
-- [Stockfish](https://stockfishchess.org/), installed separately and on your `PATH`
+- [Stockfish](https://stockfishchess.org/), installed separately: either on your `PATH`, or set `STOCKFISH_PATH` in `backend/.env` to the full path of the executable
 - [Anki](https://apps.ankiweb.net/) with the [AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on
 
 opening2anki runs on your own computer against your own Anki. There is no hosted version.

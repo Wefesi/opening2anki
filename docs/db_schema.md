@@ -107,6 +107,21 @@ Answers of the Lichess Masters database, one row per position, so each position 
 
 **Constraint:** `fen` unique.
 
+## engine_cache
+
+Stockfish search results, so an identical search is answered without running the engine, also across restarts. A search is identified by the position, the depth and the searched moves; a result of a deeper search is not reused for a shallower one. Scores are from the side to move. There is no expiry; deleting rows forces new searches.
+
+| Column      | Type              | Description                                                                                                               |
+| ----------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| id          | INTEGER (PK)      | Internal id                                                                                                               |
+| fen         | TEXT, not null    | Normalised position: FEN without half-move clock and full-move number                                                     |
+| depth       | INTEGER, not null | Search depth                                                                                                              |
+| moves_key   | TEXT, not null    | Searched moves: sorted UCI moves separated by spaces, or `*<n>` for an unrestricted search with n lines (e.g. `*1`, `*5`) |
+| result_json | TEXT, not null    | Evaluated moves, best first (JSON: move in UCI and SAN, score in centipawns, mate flag, principal variation)              |
+| created_at  | TEXT, not null    | When the search ran                                                                                                       |
+
+**Constraint:** `UNIQUE(fen, depth, moves_key)`.
+
 ## \_\_drizzle_migrations
 
 Written by the drizzle-orm migrator: one row per applied migration. Not part of the Drizzle schema.

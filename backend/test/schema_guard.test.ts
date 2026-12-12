@@ -40,6 +40,7 @@ describe('schema guards', () => {
   it('finds all core tables in the Drizzle schema', () => {
     expect(tables.map((table) => table.name).sort()).toEqual([
       'card_mapping',
+      'engine_cache',
       'games',
       'opening_cache',
       'settings',
