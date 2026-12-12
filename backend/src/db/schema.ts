@@ -143,3 +143,22 @@ export const openingCache = sqliteTable('opening_cache', {
   masterDataJson: text('master_data_json').notNull(),
   fetchedAt: text('fetched_at').notNull(),
 });
+
+/**
+ * Stockfish search results per normalised position, depth and searched moves (`moves_key`:
+ * sorted UCI list of the `searchmoves`, or `*<n>` for an unrestricted search with n lines).
+ */
+export const engineCache = sqliteTable(
+  'engine_cache',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    fen: text('fen').notNull(),
+    depth: integer('depth').notNull(),
+    movesKey: text('moves_key').notNull(),
+    resultJson: text('result_json').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => [
+    unique('engine_cache_fen_depth_moves_key_unique').on(table.fen, table.depth, table.movesKey),
+  ],
+);
